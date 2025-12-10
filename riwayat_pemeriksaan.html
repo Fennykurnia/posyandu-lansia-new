@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.9"> 
+    <title>Riwayat Pemeriksaan</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+    </div>
+
+    <div class="main">
+        <header>
+            <h1>Riwayat Pemeriksaan</h1>
+            <p id="headerSubtitle">Detail Rekam Medis Lansia</p>
+        </header>
+
+        <section class="container" style="max-width: 100%;"> 
+            <h2>Detail Lansia</h2>
+            
+            <div id="lansiaDetail" style="padding: 15px; border: 1px dashed #009879; margin-bottom: 25px;">
+                <p><strong>Nama:</strong> <span id="detailNama">Memuat...</span></p>
+                <p><strong>NIK:</strong> <span id="detailNik">Memuat...</span></p>
+                <p><strong>Umur:</strong> <span id="detailUmur"></span> Tahun</p>
+                <p><strong>Status Terakhir:</strong> <span id="detailStatus"></span></p>
+                <p><strong>Alamat:</strong> <span id="detailAlamat"></span></p>
+            </div>
+
+            <h2 style="margin-top: 30px;">Tabel Riwayat Pemeriksaan PTM</h2>
+            
+            <div style="overflow-x: auto;">
+                <table class="data-table" style="min-width: 1400px;"> 
+                    <thead>
+                        <tr>
+                            <th rowspan="2">No</th>
+                            <th rowspan="2">Tanggal</th>
+                            <th colspan="3">Antropometri</th>
+                            <th colspan="2">Tekanan Darah (mmHg)</th>
+                            <th colspan="4">Kadar Lipid (mg/dL)</th>
+                            <th colspan="3">Kadar Gula Darah (mg/dL)</th>
+                            <th colspan="2">Faktor Risiko</th>
+                            <th rowspan="2">Status Saat Itu</th>
+                            <th rowspan="2">Catatan</th>
+                        </tr>
+                        <tr>
+                            <th>BB (kg)</th>
+                            <th>TB (cm)</th>
+                            <th>LP (cm)</th>
+                            <th>Sistolik</th>
+                            <th>Diastolik</th>
+                            <th>Kol. Total</th>
+                            <th>HDL</th>
+                            <th>LDL</th>
+                            <th>Asam Urat</th>
+                            <th>GD Sewaktu</th>
+                            <th>GD 2JPP</th>
+                            <th>HbA1c (%)</th>
+                            <th>Aktivitas Fisik</th>
+                            <th>Alkohol</th>
+                        </tr>
+                    </thead>
+                    <tbody id="riwayatTableBody">
+                        <tr><td colspan="17" style="text-align: center;">Memuat riwayat...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+    </div>
+
+    <script src="js/sidebar.js"></script>
+    <script src="js/script.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/riwayat.js"></script>
+</body>
+</html>

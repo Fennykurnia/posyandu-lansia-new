@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Posyandu Lansia</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <!-- Profile Section akan diisi oleh JavaScript -->
+    </div>
+
+    <div class="main">
+        <header>
+            <h1>Profile Pengguna</h1>
+            <p>Kelola informasi akun dan pengaturan Anda</p>
+        </header>
+
+        <div class="profile-container">
+            <!-- HEADER PROFILE -->
+            <div class="profile-header">
+                <img src="" alt="Profile Picture" class="profile-header-avatar" id="headerAvatar">
+                <h2 id="headerName">Nama Pengguna</h2>
+                <p id="headerRole">Administrator</p>
+            </div>
+
+            <!-- BODY PROFILE -->
+            <div class="profile-body">
+                <form id="formProfile">
+                    
+                    <!-- SECTION: FOTO PROFILE -->
+                    <h3 class="profile-section-title">📸 Foto Profile</h3>
+                    <div class="upload-photo-section">
+                        <img src="" alt="Current Photo" class="current-photo" id="currentPhoto">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="photoInput" accept="image/*">
+                            <label for="photoInput" class="file-input-label">
+                                📁 Pilih Foto Baru
+                            </label>
+                        </div>
+                        <p style="margin-top: 10px; color: #666; font-size: 13px;">
+                            Format: JPG, PNG (Maks. 2MB)
+                        </p>
+                    </div>
+
+                    <!-- SECTION: INFORMASI PRIBADI -->
+                    <h3 class="profile-section-title">👤 Informasi Pribadi</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nama">Nama Lengkap *</label>
+                            <input type="text" id="nama" required placeholder="Masukkan nama lengkap">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="username">Username *</label>
+                            <input type="text" id="username" required placeholder="Masukkan username">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" placeholder="email@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="noHp">No. Handphone</label>
+                            <input type="tel" id="noHp" placeholder="08xxxxxxxxxx">
+                        </div>
+                    </div>
+
+                    <!-- SECTION: UBAH PASSWORD -->
+                    <h3 class="profile-section-title">🔒 Ubah Password</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="passwordLama">Password Lama</label>
+                            <input type="password" id="passwordLama" placeholder="Kosongkan jika tidak ingin ubah">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="passwordBaru">Password Baru</label>
+                            <input type="password" id="passwordBaru" placeholder="Minimal 6 karakter">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="passwordKonfirmasi">Konfirmasi Password Baru</label>
+                            <input type="password" id="passwordKonfirmasi" placeholder="Ulangi password baru">
+                        </div>
+                    </div>
+
+                    <!-- SECTION: INFORMASI PUSKESMAS -->
+                    <h3 class="profile-section-title">🏥 Informasi Puskesmas</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="namaPuskesmas">Nama Puskesmas</label>
+                            <input type="text" id="namaPuskesmas" placeholder="Puskesmas Semudun">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="wilayahKerja">Wilayah Kerja</label>
+                            <input type="text" id="wilayahKerja" placeholder="Kecamatan...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="alamatPuskesmas">Alamat Puskesmas</label>
+                        <textarea id="alamatPuskesmas" placeholder="Jl. ..."></textarea>
+                    </div>
+
+                    <!-- SECTION: PENGATURAN NOTIFIKASI -->
+                    <h3 class="profile-section-title">🔔 Pengaturan Notifikasi</h3>
+                    
+                    <div class="switch-container">
+                        <span>Notifikasi Pemeriksaan Baru</span>
+                        <label class="switch">
+                            <input type="checkbox" id="notifPemeriksaan" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="switch-container">
+                        <span>Notifikasi Lansia Baru Terdaftar</span>
+                        <label class="switch">
+                            <input type="checkbox" id="notifLansiaBaru" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="switch-container">
+                        <span>Notifikasi Reminder Pemeriksaan Rutin</span>
+                        <label class="switch">
+                            <input type="checkbox" id="notifReminder" checked>
+                        </label>
+                    </div>
+
+                    <!-- BUTTON GROUP -->
+                    <div class="button-group">
+                        <button type="button" class="btn-cancel" onclick="window.history.back()">
+                            Batal
+                        </button>
+                        <button type="submit" class="btn-save">
+                            💾 Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/sidebar.js"></script>
+    <script src="js/script.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.9"> 
+    <title>Peta Wilayah - Posyandu Lansia</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    
+    <style>
+        /* CSS KHUSUS UNTUK WADAH PETA */
+        #map {
+            height: 70vh; /* Tinggi peta (70% dari tinggi viewport) */
+            width: 100%;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+    </div>
+
+    <div class="main">
+        <header>
+            <h1>Peta Sebaran Lansia</h1>
+            <p>Visualisasi lokasi tempat tinggal lansia terdaftar.</p>
+        </header>
+
+        <div id="map"></div>
+
+    </div>
+    
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script src="js/sidebar.js"></script>
+    <script src="js/script.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/peta.js"></script>
+</body>
+</html>

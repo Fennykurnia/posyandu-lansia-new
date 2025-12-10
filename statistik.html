@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistik - Posyandu Lansia</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+    </div>
+
+    <div class="main">
+        <header>
+            <h1>Statistik Kesehatan Lansia</h1>
+            <p>Analisis tren dan distribusi data posyandu.</p>
+        </header>
+
+        <section class="cards">
+            <div class="card blue"><h3>Total Lansia Terdaftar</h3><p id="totalLansia">0</p></div>
+            <div class="card green"><h3>Total Pemeriksaan</h3><p id="totalPemeriksaan">0</p></div>
+            <div class="card red"><h3>Kasus Hipertensi</h3><p id="kasusHipertensi">0</p></div>
+            <div class="card purple"><h3>Kasus Diabetes</h3><p id="kasusDiabetes">0</p></div>
+        </section>
+
+        <section class="charts">
+            <div class="chart-container">
+                <h2>Distribusi Status Kesehatan Lansia</h2>
+                <canvas id="statusKesehatanChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h2>Tren Kunjungan Bulanan</h2>
+                <canvas id="kunjunganBulananChart"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/sidebar.js"></script>
+    <script src="js/script.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/statistik.js"></script>
+</body>
+</html>

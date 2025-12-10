@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.9"> 
+    <title>Form Pemeriksaan Lansia</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Gaya tambahan untuk hasil pencarian */
+        #lookupResults {
+            border: 1px solid #ccc;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        .lansia-item {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            background-color: #f9f9f9;
+        }
+        .lansia-item:hover {
+            background-color: #009879;
+            color: white;
+        }
+        .hidden {
+            display: none;
+        }
+        /* Gaya untuk pertanyaan PTM */
+        .ptm-group {
+            margin-bottom: 25px;
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .ptm-group label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+        .ptm-radio-options {
+            display: flex;
+            flex-wrap: wrap; /* Memungkinkan opsi radio button turun baris */
+            gap: 15px 25px;
+            margin-top: 5px;
+        }
+        .ptm-radio-options label {
+            font-weight: normal;
+        }
+        .ptm-input-unit {
+            display: flex;
+            align-items: center;
+        }
+        .ptm-input-unit input {
+            flex-grow: 1;
+            margin-right: 5px;
+            width: auto; /* Mengoverride width 100% default */
+        }
+        .ptm-input-unit span {
+            width: 50px;
+            text-align: right;
+            color: #555;
+        }
+        .flex-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .flex-row > div {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+    </div>
+
+    <div class="main">
+        <header>
+            <h1>Form Pemeriksaan Lansia</h1>
+            <p>Input data hasil pemeriksaan PTM di sini</p>
+        </header>
+
+        <section class="container">
+            <h2>1. Cari Data Lansia</h2>
+            <label for="searchNikName">Cari NIK atau Nama Lansia:</label>
+            <input type="text" id="searchNikName" placeholder="Masukkan NIK atau Nama">
+            <div id="lookupResults">
+            </div>
+
+            <div id="dataLansiaDisplay" class="hidden" style="padding: 10px; border: 1px dashed #009879; margin-bottom: 20px;">
+                <p><strong>Lansia Terpilih:</strong> <span id="displayNama"></span> (<span id="displayUmur"></span> Tahun)</p>
+                <p><strong>Status Awal:</strong> <span id="displayStatusAwal"></span></p>
+            </div>
+
+            <h2 style="margin-top: 30px;">2. Kuesioner Deteksi Dini PTM</h2>
+            <form id="formPemeriksaan" class="hidden">
+                <input type="hidden" id="lansiaId" name="lansiaId">
+
+                <label for="tanggal">Tanggal Pemeriksaan:</label>
+                <input type="date" id="tanggal" name="tanggal" required> 
+
+                <div class="ptm-group">
+                    <h3>Riwayat PTM Pada Keluarga (Bapak/Ibu)</h3>
+                    <p style="font-style: italic; color: #555;">Pilihan Jawaban: 1=ya, 2=tidak, 3=Tidak Tahu</p>
+
+                    <label>1. Diabetes?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="keluarga_dm_ya" name="riwayatKel_DM" value="1" required><label for="keluarga_dm_ya">Ya</label>
+                        <input type="radio" id="keluarga_dm_tidak" name="riwayatKel_DM" value="2"><label for="keluarga_dm_tidak">Tidak</label>
+                        <input type="radio" id="keluarga_dm_tidak_tahu" name="riwayatKel_DM" value="3"><label for="keluarga_dm_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>2. Hipertensi?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="keluarga_hipertensi_ya" name="riwayatKel_Hipertensi" value="1" required><label for="keluarga_hipertensi_ya">Ya</label>
+                        <input type="radio" id="keluarga_hipertensi_tidak" name="riwayatKel_Hipertensi" value="2"><label for="keluarga_hipertensi_tidak">Tidak</label>
+                        <input type="radio" id="keluarga_hipertensi_tidak_tahu" name="riwayatKel_Hipertensi" value="3"><label for="keluarga_hipertensi_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>3. Jantung?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="keluarga_jantung_ya" name="riwayatKel_Jantung" value="1" required><label for="keluarga_jantung_ya">Ya</label>
+                        <input type="radio" id="keluarga_jantung_tidak" name="riwayatKel_Jantung" value="2"><label for="keluarga_jantung_tidak">Tidak</label>
+                        <input type="radio" id="keluarga_jantung_tidak_tahu" name="riwayatKel_Jantung" value="3"><label for="keluarga_jantung_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>4. Stroke?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="keluarga_stroke_ya" name="riwayatKel_Stroke" value="1" required><label for="keluarga_stroke_ya">Ya</label>
+                        <input type="radio" id="keluarga_stroke_tidak" name="riwayatKel_Stroke" value="2"><label for="keluarga_stroke_tidak">Tidak</label>
+                        <input type="radio" id="keluarga_stroke_tidak_tahu" name="riwayatKel_Stroke" value="3"><label for="keluarga_stroke_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>5. Kanker?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="keluarga_kanker_ya" name="riwayatKel_Kanker" value="1" required><label for="keluarga_kanker_ya">Ya</label>
+                        <input type="radio" id="keluarga_kanker_tidak" name="riwayatKel_Kanker" value="2"><label for="keluarga_kanker_tidak">Tidak</label>
+                        <input type="radio" id="keluarga_kanker_tidak_tahu" name="riwayatKel_Kanker" value="3"><label for="keluarga_kanker_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>6. Thalassemia?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="keluarga_thalasemia_ya" name="riwayatKel_Thalasemia" value="1" required><label for="keluarga_thalasemia_ya">Ya</label>
+                        <input type="radio" id="keluarga_thalasemia_tidak" name="riwayatKel_Thalasemia" value="2"><label for="keluarga_thalasemia_tidak">Tidak</label>
+                        <input type="radio" id="keluarga_thalasemia_tidak_tahu" name="riwayatKel_Thalasemia" value="3"><label for="keluarga_thalasemia_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                </div>
+
+                <div class="ptm-group">
+                    <h3>Riwayat PTM Pada Diri Sendiri</h3>
+                    <p style="font-style: italic; color: #555;">Pilihan Jawaban: 1=ya, 2=tidak, 3=Tidak Tahu</p>
+
+                    <label>1. Pernah didiagnosis kencing manis/Diabetes?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_dm_ya" name="riwayatDiri_DM" value="1" required><label for="diri_dm_ya">Ya</label>
+                        <input type="radio" id="diri_dm_tidak" name="riwayatDiri_DM" value="2"><label for="diri_dm_tidak">Tidak</label>
+                        <input type="radio" id="diri_dm_tidak_tahu" name="riwayatDiri_DM" value="3"><label for="diri_dm_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>2. Dalam 12 bulan terakhir, didiagnosis Hipertensi/Tekanan Darah Tinggi?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_hipertensi_ya" name="riwayatDiri_Hipertensi" value="1" required><label for="diri_hipertensi_ya">Ya</label>
+                        <input type="radio" id="diri_hipertensi_tidak" name="riwayatDiri_Hipertensi" value="2"><label for="diri_hipertensi_tidak">Tidak</label>
+                        <input type="radio" id="diri_hipertensi_tidak_tahu" name="riwayatDiri_Hipertensi" value="3"><label for="diri_hipertensi_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                    
+                    <label>3. Pernah didiagnosis penyakit Jantung?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_jantung_ya" name="riwayatDiri_Jantung" value="1" required><label for="diri_jantung_ya">Ya</label>
+                        <input type="radio" id="diri_jantung_tidak" name="riwayatDiri_Jantung" value="2"><label for="diri_jantung_tidak">Tidak</label>
+                        <input type="radio" id="diri_jantung_tidak_tahu" name="riwayatDiri_Jantung" value="3"><label for="diri_jantung_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>4. Dalam 12 bulan terakhir, didiagnosis stroke?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_stroke_ya" name="riwayatDiri_Stroke" value="1" required><label for="diri_stroke_ya">Ya</label>
+                        <input type="radio" id="diri_stroke_tidak" name="riwayatDiri_Stroke" value="2"><label for="diri_stroke_tidak">Tidak</label>
+                        <input type="radio" id="diri_stroke_tidak_tahu" name="riwayatDiri_Stroke" value="3"><label for="diri_stroke_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>5. Pernah didiagnosis Asma?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_asma_ya" name="riwayatDiri_Asma" value="1" required><label for="diri_asma_ya">Ya</label>
+                        <input type="radio" id="diri_asma_tidak" name="riwayatDiri_Asma" value="2"><label for="diri_asma_tidak">Tidak</label>
+                        <input type="radio" id="diri_asma_tidak_tahu" name="riwayatDiri_Asma" value="3"><label for="diri_asma_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                    
+                    <label>6. Pernah didiagnosis PPOK?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_ppok_ya" name="riwayatDiri_PPOK" value="1" required><label for="diri_ppok_ya">Ya</label>
+                        <input type="radio" id="diri_ppok_tidak" name="riwayatDiri_PPOK" value="2"><label for="diri_ppok_tidak">Tidak</label>
+                        <input type="radio" id="diri_ppok_tidak_tahu" name="riwayatDiri_PPOK" value="3"><label for="diri_ppok_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>7. Pernah didiagnosis kolesterol tinggi?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_kolesterol_ya" name="riwayatDiri_Kolesterol" value="1" required><label for="diri_kolesterol_ya">Ya</label>
+                        <input type="radio" id="diri_kolesterol_tidak" name="riwayatDiri_Kolesterol" value="2"><label for="diri_kolesterol_tidak">Tidak</label>
+                        <input type="radio" id="diri_kolesterol_tidak_tahu" name="riwayatDiri_Kolesterol" value="3"><label for="diri_kolesterol_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                    
+                    <label>8. Pernah didiagnosis Thalasemia?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_thalasemia_ya" name="riwayatDiri_Thalasemia" value="1" required><label for="diri_thalasemia_ya">Ya</label>
+                        <input type="radio" id="diri_thalasemia_tidak" name="riwayatDiri_Thalasemia" value="2"><label for="diri_thalasemia_tidak">Tidak</label>
+                        <input type="radio" id="diri_thalasemia_tidak_tahu" name="riwayatDiri_Thalasemia" value="3"><label for="diri_thalasemia_tidak_tahu">Tidak Tahu</label>
+                    </div>
+
+                    <label>9. Pernah didiagnosis Lupus?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_lupus_ya" name="riwayatDiri_Lupus" value="1" required><label for="diri_lupus_ya">Ya</label>
+                        <input type="radio" id="diri_lupus_tidak" name="riwayatDiri_Lupus" value="2"><label for="diri_lupus_tidak">Tidak</label>
+                        <input type="radio" id="diri_lupus_tidak_tahu" name="riwayatDiri_Lupus" value="3"><label for="diri_lupus_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                    
+                    <label>10. Pernah didiagnosis Gangguan Penglihatan?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_penglihatan_ya" name="riwayatDiri_Penglihatan" value="1" required><label for="diri_penglihatan_ya">Ya</label>
+                        <input type="radio" id="diri_penglihatan_tidak" name="riwayatDiri_Penglihatan" value="2"><label for="diri_penglihatan_tidak">Tidak</label>
+                        <input type="radio" id="diri_penglihatan_tidak_tahu" name="riwayatDiri_Penglihatan" value="3"><label for="diri_penglihatan_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                    
+                    <label>11. Pernah didiagnosis Gangguan Pendengaran?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_pendengaran_ya" name="riwayatDiri_Pendengaran" value="1" required><label for="diri_pendengaran_ya">Ya</label>
+                        <input type="radio" id="diri_pendengaran_tidak" name="riwayatDiri_Pendengaran" value="2"><label for="diri_pendengaran_tidak">Tidak</label>
+                        <input type="radio" id="diri_pendengaran_tidak_tahu" name="riwayatDiri_Pendengaran" value="3"><label for="diri_pendengaran_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                    
+                    <label>12. Pernah didiagnosis Gangguan Mental?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_mental_ya" name="riwayatDiri_Mental" value="1" required><label for="diri_mental_ya">Ya</label>
+                        <input type="radio" id="diri_mental_tidak" name="riwayatDiri_Mental" value="2"><label for="diri_mental_tidak">Tidak</label>
+                        <input type="radio" id="diri_mental_tidak_tahu" name="riwayatDiri_Mental" value="3"><label for="diri_mental_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                    
+                    <label>13. Pernah didiagnosis Gangguan Emosional?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_emosional_ya" name="riwayatDiri_Emosional" value="1" required><label for="diri_emosional_ya">Ya</label>
+                        <input type="radio" id="diri_emosional_tidak" name="riwayatDiri_Emosional" value="2"><label for="diri_emosional_tidak">Tidak</label>
+                        <input type="radio" id="diri_emosional_tidak_tahu" name="riwayatDiri_Emosional" value="3"><label for="diri_emosional_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                    
+                    <label>14. Pernah didiagnosis Disabilitas?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="diri_disabilitas_ya" name="riwayatDiri_Disabilitas" value="1" required><label for="diri_disabilitas_ya">Ya</label>
+                        <input type="radio" id="diri_disabilitas_tidak" name="riwayatDiri_Disabilitas" value="2"><label for="diri_disabilitas_tidak">Tidak</label>
+                        <input type="radio" id="diri_disabilitas_netral" name="riwayatDiri_Disabilitas" value="3"><label for="diri_disabilitas_netral">Netral</label>
+                        <input type="radio" id="diri_disabilitas_intelektual" name="riwayatDiri_Disabilitas" value="4"><label for="diri_disabilitas_intelektual">Intelektual</label>
+                        <input type="radio" id="diri_disabilitas_tidak_tahu" name="riwayatDiri_Disabilitas" value="5"><label for="diri_disabilitas_tidak_tahu">Tidak Tahu</label>
+                    </div>
+                </div>
+
+
+                <div class="ptm-group">
+                    <h3>Merokok</h3>
+                    
+                    <label>1. Intensitas Merokok (Jumlah Batang Rokok/per hari/20)</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="merokok_tidak" name="merokokIntensitas" value="1" required><label for="merokok_tidak">Tidak merokok</label>
+                        <input type="radio" id="merokok_ringan" name="merokokIntensitas" value="2"><label for="merokok_ringan"><20 bungkus/tahun</label>
+                        <input type="radio" id="merokok_sedang" name="merokokIntensitas" value="3"><label for="merokok_sedang">20-30 bungkus/tahun</label>
+                        <input type="radio" id="merokok_berat" name="merokokIntensitas" value="4"><label for="merokok_berat">>30 bungkus/tahun</label>
+                    </div>
+
+                    <p style="font-style: italic; margin-top: 20px;">*Pertanyaan 2-5 berlaku untuk peserta berumur >40 tahun (Logika dapat ditambahkan di JS).</p>
+                    <label>2. Merasa napas pendek ketika berjalan lebih cepat atau pada jalan sedikit menanjak?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="napas_pendek_ya" name="merokok_NapasPendek" value="1" required><label for="napas_pendek_ya">Ya</label>
+                        <input type="radio" id="napas_pendek_tidak" name="merokok_NapasPendek" value="2"><label for="napas_pendek_tidak">Tidak</label>
+                    </div>
+
+                    <label>3. Mampu melakukan pemeriksaan spirometri atau peakflow meter (mengetahui fungsi paru)?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="fungsi_paru_ya" name="merokok_FungsiParu" value="1" required><label for="fungsi_paru_ya">Ya</label>
+                        <input type="radio" id="fungsi_paru_tidak" name="merokok_FungsiParu" value="2"><label for="fungsi_paru_tidak">Tidak</label>
+                    </div>
+
+                    <label>4. Biasanya mempunyai dahak dari paru atau kesulitan mengeluarkan dahak saat tidak menderita selesma/flu?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="dahak_ya" name="merokok_Dahak" value="1" required><label for="dahak_ya">Ya</label>
+                        <input type="radio" id="dahak_tidak" name="merokok_Dahak" value="2"><label for="dahak_tidak">Tidak</label>
+                    </div>
+
+                    <label>5. Biasanya batuk saat tidak menderita selesma/flu?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="batuk_ya" name="merokok_Batuk" value="1" required><label for="batuk_ya">Ya</label>
+                        <input type="radio" id="batuk_tidak" name="merokok_Batuk" value="2"><label for="batuk_tidak">Tidak</label>
+                    </div>
+                </div>
+
+                <div class="ptm-group">
+                    <h3>Faktor Risiko (Gizi dan Gaya Hidup)</h3>
+
+                    <label>1. Apakah Saudara menambahkan **gula** pada makanan/minuman yang dikonsumsi > 4 sendok makan dalam sehari?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="gula_tidak" name="konsumsiGula" value="1" required><label for="gula_tidak">Tidak</label>
+                        <input type="radio" id="gula_ya_tidak_setiap_hari" name="konsumsiGula" value="2"><label for="gula_ya_tidak_setiap_hari">Ya, tidak setiap hari</label>
+                        <input type="radio" id="gula_ya_setiap_hari" name="konsumsiGula" value="3"><label for="gula_ya_setiap_hari">Ya, setiap hari</label>
+                    </div>
+
+                    <label>2. Apakah Saudara menambahkan **garam** pada makanan yang dikonsumsi > 1 sendok teh setiap hari?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="garam_tidak" name="konsumsiGaram" value="1" required><label for="garam_tidak">Tidak</label>
+                        <input type="radio" id="garam_ya_tidak_setiap_hari" name="konsumsiGaram" value="2"><label for="garam_ya_tidak_setiap_hari">Ya, tidak setiap hari</label>
+                        <input type="radio" id="garam_ya_setiap_hari" name="konsumsiGaram" value="3"><label for="garam_ya_setiap_hari">Ya, setiap hari</label>
+                    </div>
+                    
+                    <label>3. Apakah Saudara konsumsi makanan yang diolah dengan **minyak/lemak/margarin** > 5 sendok makan dalam sehari?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="minyak_tidak" name="konsumsiMinyak" value="1" required><label for="minyak_tidak">Tidak</label>
+                        <input type="radio" id="minyak_ya_tidak_setiap_hari" name="konsumsiMinyak" value="2"><label for="minyak_ya_tidak_setiap_hari">Ya, tidak setiap hari</label>
+                        <input type="radio" id="minyak_ya_setiap_hari" name="konsumsiMinyak" value="3"><label for="minyak_ya_setiap_hari">Ya, setiap hari</label>
+                    </div>
+
+                    <label>4. Apakah Saudara makan **sayur dan atau buah kurang dari 5 porsi** sehari?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="sayur_tidak" name="konsumsiSayur" value="1" required><label for="sayur_tidak">Tidak</label>
+                        <input type="radio" id="sayur_ya_tidak_setiap_hari" name="konsumsiSayur" value="2"><label for="sayur_ya_tidak_setiap_hari">Ya, tidak setiap hari</label>
+                        <input type="radio" id="sayur_ya_setiap_hari" name="konsumsiSayur" value="3"><label for="sayur_ya_setiap_hari">Ya, setiap hari</label>
+                    </div>
+                    
+                    <label>5. Apakah Saudara konsumsi **alkohol** dalam waktu 1 bulan terakhir?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="alkohol_tidak" name="konsumsiAlkohol" value="1" required><label for="alkohol_tidak">Tidak</label>
+                        <input type="radio" id="alkohol_ya_tidak_setiap_hari" name="konsumsiAlkohol" value="2"><label for="alkohol_ya_tidak_setiap_hari">Ya, tidak setiap hari</label>
+                        <input type="radio" id="alkohol_ya_setiap_hari" name="konsumsiAlkohol" value="3"><label for="alkohol_ya_setiap_hari">Ya, setiap hari</label>
+                    </div>
+
+                    <label>6. Apakah Saudara melakukan **aktivitas fisik**?</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="fisik_tidak" name="aktivitasFisik" value="1" required><label for="fisik_tidak">Tidak</label>
+                        <input type="radio" id="fisik_ringan" name="aktivitasFisik" value="2"><label for="fisik_ringan"><3x/minggu</label>
+                        <input type="radio" id="fisik_sedang_berat" name="aktivitasFisik" value="3"><label for="fisik_sedang_berat">>=3x/minggu atau >30 menit/hari</label>
+                    </div>
+                </div>
+
+                <div class="ptm-group">
+                    <h3>Pemeriksaan Fisik dan Antropometri</h3>
+                    
+                    <label for="beratBadan">1. Berat Badan (Kg):</label>
+                    <div class="ptm-input-unit">
+                        <input type="number" id="beratBadan" name="beratBadan" step="0.1" placeholder="..." required><span>Kg</span>
+                    </div>
+
+                    <label for="tinggiBadan">2. Tinggi Badan (Cm):</label>
+                    <div class="ptm-input-unit">
+                        <input type="number" id="tinggiBadan" name="tinggiBadan" placeholder="..." required><span>Cm</span>
+                    </div>
+
+                    <label for="lingkarPerut">3. Lingkar Perut (Cm):</label>
+                    <div class="ptm-input-unit">
+                        <input type="number" id="lingkarPerut" name="lingkarPerut" placeholder="..."><span>Cm</span>
+                    </div>
+
+                    <label>4. Tekanan Darah (mmHg):</label>
+                    <div class="flex-row">
+                        <div>
+                            <label for="tekananDarahSistolik" style="font-weight: normal;">a. Sistolik:</label>
+                            <input type="number" id="tekananDarahSistolik" name="tekananDarahSistolik" placeholder="..." required>
+                        </div>
+                        <div>
+                            <label for="tekananDarahDiastolik" style="font-weight: normal;">b. Diastolik:</label>
+                            <input type="number" id="tekananDarahDiastolik" name="tekananDarahDiastolik" placeholder="..." required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ptm-group">
+                    <h3>Pemeriksaan Mata dan Telinga</h3>
+                    <p style="font-style: italic; color: #555;">Pilihan Jawaban: 1=Normal/Tidak/Tidak diperiksa</p>
+                    
+                    <label>Mata Kanan</label>
+                    <div class="flex-row">
+                        <div>
+                            <label style="font-weight: normal;">1. Visus Mata Kanan: $1=<6/6$, $2=6/6$, $3=$ Tdk Periksa</label>
+                            <input type="number" id="visus_kanan" name="visus_kanan" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                        <div>
+                            <label style="font-weight: normal;">2. Katarak Kanan: $1=$ Tdk, $2=$ Ya, $3=$ Tdk Periksa</label>
+                            <input type="number" id="katarak_kanan" name="katarak_kanan" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                    </div>
+                    <div class="flex-row">
+                        <div>
+                            <label style="font-weight: normal;">3. Glaukoma Kanan: $1=$ Tdk, $2=$ Ya, $3=$ Tdk Periksa</label>
+                            <input type="number" id="glaukoma_kanan" name="glaukoma_kanan" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                        <div>
+                            <label style="font-weight: normal;">4. Retinopati Kanan: $1=$ Tdk, $2=$ Ya, $3=$ Tdk Periksa</label>
+                            <input type="number" id="retinopati_kanan" name="retinopati_kanan" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                    </div>
+                    
+                    <label style="margin-top: 15px;">Mata Kiri</label>
+                    <div class="flex-row">
+                        <div>
+                            <label style="font-weight: normal;">5. Visus Mata Kiri: $1=<6/6$, $2=6/6$, $3=$ Tdk Periksa</label>
+                            <input type="number" id="visus_kiri" name="visus_kiri" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                        <div>
+                            <label style="font-weight: normal;">6. Katarak Kiri: $1=$ Tdk, $2=$ Ya, $3=$ Tdk Periksa</label>
+                            <input type="number" id="katarak_kiri" name="katarak_kiri" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                    </div>
+                    <div class="flex-row">
+                        <div>
+                            <label style="font-weight: normal;">7. Glaukoma Kiri: $1=$ Tdk, $2=$ Ya, $3=$ Tdk Periksa</label>
+                            <input type="number" id="glaukoma_kiri" name="glaukoma_kiri" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                        <div>
+                            <label style="font-weight: normal;">8. Retinopati Kiri: $1=$ Tdk, $2=$ Ya, $3=$ Tdk Periksa</label>
+                            <input type="number" id="retinopati_kiri" name="retinopati_kiri" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                    </div>
+
+                    <label style="margin-top: 15px;">Telinga Kanan</label>
+                    <div class="flex-row">
+                        <div>
+                            <label style="font-weight: normal;">1. Tajam Pendengaran Kanan: $1=$ Normal, $2=$ Tdk Normal, $3=$ Tdk Periksa</label>
+                            <input type="number" id="dengar_kanan" name="dengar_kanan" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                        <div>
+                            <label style="font-weight: normal;">2. Presbikusis Kanan: $1=$ Ada, $2=$ Tdk Ada, $3=$ Tdk Periksa</label>
+                            <input type="number" id="presbikusis_kanan" name="presbikusis_kanan" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                    </div>
+                    <div class="flex-row">
+                        <div>
+                            <label style="font-weight: normal;">3. Serumen Kanan: $1=$ Ada, $2=$ Tdk Ada, $3=$ Tdk Periksa</label>
+                            <input type="number" id="serumen_kanan" name="serumen_kanan" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                        <div>
+                            <label style="font-weight: normal;">4. Congkek/Nanah Kanan: $1=$ Ada, $2=$ Tdk Ada, $3=$ Tdk Periksa</label>
+                            <input type="number" id="congkek_kanan" name="congkek_kanan" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                    </div>
+
+                    <label style="margin-top: 15px;">Telinga Kiri</label>
+                    <div class="flex-row">
+                        <div>
+                            <label style="font-weight: normal;">5. Tajam Pendengaran Kiri: $1=$ Normal, $2=$ Tdk Normal, $3=$ Tdk Periksa</label>
+                            <input type="number" id="dengar_kiri" name="dengar_kiri" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                        <div>
+                            <label style="font-weight: normal;">6. Presbikusis Kiri: $1=$ Ada, $2=$ Tdk Ada, $3=$ Tdk Periksa</label>
+                            <input type="number" id="presbikusis_kiri" name="presbikusis_kiri" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                    </div>
+                    <div class="flex-row">
+                        <div>
+                            <label style="font-weight: normal;">7. Serumen Kiri: $1=$ Ada, $2=$ Tdk Ada, $3=$ Tdk Periksa</label>
+                            <input type="number" id="serumen_kiri" name="serumen_kiri" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                        <div>
+                            <label style="font-weight: normal;">8. Congkek/Nanah Kiri: $1=$ Ada, $2=$ Tdk Ada, $3=$ Tdk Periksa</label>
+                            <input type="number" id="congkek_kiri" name="congkek_kiri" min="1" max="3" placeholder="1/2/3">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ptm-group">
+                    <h3>Pemeriksaan Laboratorium (Gula Darah & Lipid)</h3>
+
+                    <label>1. Gula Darah (mg/dL):</label>
+                    <div class="flex-row">
+                        <div>
+                            <label for="gulaDarahSewaktu" style="font-weight: normal;">a. Sewaktu:</label>
+                            <input type="number" id="gulaDarahSewaktu" name="gulaDarahSewaktu" placeholder="mg/dL">
+                        </div>
+                        <div>
+                            <label for="gulaDarah2JPP" style="font-weight: normal;">b. Gula Darah 2 jam PP:</label>
+                            <input type="number" id="gulaDarah2JPP" name="gulaDarah2JPP" placeholder="mg/dL">
+                        </div>
+                    </div>
+                    <label for="hba1c" style="font-weight: normal;">c. HbA1c (%):</label>
+                    <input type="number" id="hba1c" name="hba1c" step="0.1" placeholder="%">
+
+                    <label style="margin-top: 15px;">2. Hasil Pemeriksaan Kadar Kolesterol Dalam Darah (mg/dL):</label>
+                    <div class="flex-row">
+                        <div>
+                            <label for="kolesterolTotal" style="font-weight: normal;">a. Kolesterol Total:</label>
+                            <input type="number" id="kolesterolTotal" name="kolesterolTotal" placeholder="mg/dL">
+                        </div>
+                        <div>
+                            <label for="trigliserida" style="font-weight: normal;">b. Trigliserida:</label>
+                            <input type="number" id="trigliserida" name="trigliserida" placeholder="mg/dL">
+                        </div>
+                    </div>
+                    <div class="flex-row">
+                        <div>
+                            <label for="hdl" style="font-weight: normal;">c. HDL:</label>
+                            <input type="number" id="hdl" name="hdl" placeholder="mg/dL">
+                        </div>
+                        <div>
+                            <label for="ldl" style="font-weight: normal;">d. LDL:</label>
+                            <input type="number" id="ldl" name="ldl" placeholder="mg/dL">
+                        </div>
+                    </div>
+
+                    <label for="asamUrat" style="margin-top: 15px;">3. Hasil Pemeriksaan Kadar Asam Urat (mg/dL):</label>
+                    <input type="number" id="asamUrat" name="asamUrat" placeholder="mg/dL">
+                </div>
+
+                <div class="ptm-group">
+                    <h3>Pemeriksaan Penunjang Kanker</h3>
+                    <p style="font-style: italic; color: #555;">Pilihan Jawaban (IVA): 1=Negatif, 2=Positif, 3=Curiga Kanker, 4=Kelainan Lainnya, 5=Tdk Periksa</p>
+                    <p style="font-style: italic; color: #555;">Pilihan Jawaban (SADANIS): 1=Normal, 2=Kelainan, 3=Curiga Kanker, 4=Tdk Periksa</p>
+
+                    <label>1. Hasil Pemeriksaan IVA</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="iva_negatif" name="hasilIVA" value="1"><label for="iva_negatif">Negatif</label>
+                        <input type="radio" id="iva_positif" name="hasilIVA" value="2"><label for="iva_positif">Positif</label>
+                        <input type="radio" id="iva_curiga" name="hasilIVA" value="3"><label for="iva_curiga">Curiga Kanker</label>
+                        <input type="radio" id="iva_kelainan" name="hasilIVA" value="4"><label for="iva_kelainan">Kelainan Lainnya</label>
+                        <input type="radio" id="iva_tidak_periksa" name="hasilIVA" value="5"><label for="iva_tidak_periksa">Tidak Periksa</label>
+                    </div>
+                    
+                    <label>2. Hasil Pemeriksaan SADANIS Payudara Kanan</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="sadanis_kanan_normal" name="sadanis_kanan" value="1"><label for="sadanis_kanan_normal">Normal</label>
+                        <input type="radio" id="sadanis_kanan_kelainan" name="sadanis_kanan" value="2"><label for="sadanis_kanan_kelainan">Kelainan Payudara</label>
+                        <input type="radio" id="sadanis_kanan_curiga" name="sadanis_kanan" value="3"><label for="sadanis_kanan_curiga">Curiga Kanker</label>
+                        <input type="radio" id="sadanis_kanan_tidak_periksa" name="sadanis_kanan" value="4"><label for="sadanis_kanan_tidak_periksa">Tidak Periksa</label>
+                    </div>
+
+                    <label>3. Hasil Pemeriksaan SADANIS Payudara Kiri</label>
+                    <div class="ptm-radio-options">
+                        <input type="radio" id="sadanis_kiri_normal" name="sadanis_kiri" value="1"><label for="sadanis_kiri_normal">Normal</label>
+                        <input type="radio" id="sadanis_kiri_kelainan" name="sadanis_kiri" value="2"><label for="sadanis_kiri_kelainan">Kelainan Payudara</label>
+                        <input type="radio" id="sadanis_kiri_curiga" name="sadanis_kiri" value="3"><label for="sadanis_kiri_curiga">Curiga Kanker</label>
+                        <input type="radio" id="sadanis_kiri_tidak_periksa" name="sadanis_kiri" value="4"><label for="sadanis_kiri_tidak_periksa">Tidak Periksa</label>
+                    </div>
+                </div>
+
+                <label for="statusSaatIni">Status/Kondisi Saat Ini (Diagnosis):</label>
+                <select id="statusSaatIni" name="statusSaatIni" required>
+                    <option value="Normal">Normal</option>
+                    <option value="Hipertensi">Hipertensi</option>
+                    <option value="Diabetes">Diabetes</option>
+                    <option value="Hiperkolesterol">Hiperkolesterol</option>
+                    <option value="Hiperurisemia (Asam Urat)">Hiperurisemia (Asam Urat)</option>
+                    <option value="Perlu Rujukan">Perlu Rujukan</option>
+                </select>
+                
+                <label for="catatan">Catatan Tambahan/Rujukan:</label>
+                <textarea id="catatan" name="catatan" rows="3" placeholder="Masukkan keluhan atau catatan rujukan"></textarea>
+
+                <button type="submit">Simpan Hasil Pemeriksaan</button>
+            </form>
+        </section>
+    </div>
+
+    <script src="js/sidebar.js"></script>
+    <script src="js/script.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/pemeriksaan.js"></script>
+</body>
+</html>

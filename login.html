@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.9"> 
+    <title>Login - Posyandu Lansia</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-page">
+    
+    <div class="login-wrapper">
+        <div class="login-header">
+            <div class="logo-circle">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <h2>Posyandu Lansia</h2>
+            <p>Silakan login untuk mengelola data</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username">Username</label>
+                <div class="input-field">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="username" name="username" placeholder="Masukkan username" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <div class="input-field">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" name="password" placeholder="Masukkan password" required>
+                </div>
+            </div>
+
+            <div id="loginError" class="error hidden">
+                <i class="fa-solid fa-circle-exclamation"></i> 
+                <span>Username atau Password salah!</span>
+            </div>
+
+            <button type="submit" class="btn-login">
+                MASUK <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+        
+        <div class="login-footer">
+            <a href="register.html">Belum punya akun? **Daftar**</a>
+            <span style="padding: 0 5px;">|</span>
+            <a href="lupa_password.html">Lupa Password?</a>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

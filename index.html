@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.9"> 
+    <title>Dashboard Posyandu Lansia</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+    </div>
+
+    <div class="main">
+        <header>
+            <h1>Dashboard Posyandu Lansia</h1>
+            <p>Wilayah Kerja Puskesmas Semudun</p>
+        </header>
+
+        <section class="cards">
+            <div class="card blue"><h3>Total Lansia</h3><p id="totalLansiaCard">0</p></div>
+            <div class="card green"><h3>Lansia Aktif</h3><p id="lansiaAktifCard">0</p></div>
+            <div class="card red"><h3>Hipertensi</h3><p id="hipertensiCard">0</p></div>
+            <div class="card purple"><h3>Diabetes</h3><p id="diabetesCard">0</p></div>
+        </section>
+
+        <section class="charts">
+            <div class="chart-container">
+                <h2>Tren Tekanan Darah</h2>
+                <canvas id="bloodPressureChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h2>Distribusi Status Lansia</h2>
+                <canvas id="statusChart"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-auth.js"></script> 
+    
+    <script src="js/firebase-config.js"></script>
+    
+    <script src="js/sidebar.js"></script>
+    <script src="js/script.js"></script>
+
+</body>
+</html>
