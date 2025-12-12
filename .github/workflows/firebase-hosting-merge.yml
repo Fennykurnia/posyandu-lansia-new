@@ -15,6 +15,6 @@ jobs:
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_POSYANDU_LANSIA_EC71F }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_POSYANDU_LANSIA_WEB }}
           channelId: live
-          projectId: posyandu-lansia-ec71f
+          projectId: posyandu-lansia-web

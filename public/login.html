@@ -20,10 +20,10 @@
 
         <form id="loginForm">
             <div class="input-group">
-                <label for="username">Username</label>
+                <label for="email">Email</label>
                 <div class="input-field">
-                    <i class="fa-solid fa-user"></i>
-                    <input type="text" id="username" name="username" placeholder="Masukkan username" required>
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="email" name="email" placeholder="Masukkan email" required>
                 </div>
             </div>
 
@@ -37,7 +37,7 @@
 
             <div id="loginError" class="error hidden">
                 <i class="fa-solid fa-circle-exclamation"></i> 
-                <span>Username atau Password salah!</span>
+                <span>Email atau Password salah!</span>
             </div>
 
             <button type="submit" class="btn-login">
@@ -52,11 +52,15 @@
         </div>
     </div>
 
-    <script src="js/script.js"></script>
+    <!-- HAPUS script.js yang lama -->
+    <!-- <script src="js/script.js"></script> HAPUS INI! -->
 
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+    <!-- Firebase SDK v8 - URUTAN SANGAT PENTING! -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 
+    <!-- Firebase Config & Login Script -->
     <script src="js/firebase-config.js"></script>
     <script src="js/login.js"></script>
 </body>
