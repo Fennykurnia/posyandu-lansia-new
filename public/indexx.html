@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Posyandu Lansia</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+  </div>
+
+  <div class="main">
+    <header>
+      <h1>Dashboard Posyandu Lansia</h1>
+      <p>Wilayah Kerja Puskesmas Semudun</p>
+    </header>
+
+    <section class="cards">
+      <div class="card blue"><h3>Total Lansia</h3><p>156</p></div>
+      <div class="card green"><h3>Lansia Aktif</h3><p>124</p></div>
+      <div class="card red"><h3>Hipertensi</h3><p>48</p></div>
+      <div class="card purple"><h3>Diabetes</h3><p>22</p></div>
+    </section>
+
+    <section class="charts">
+      <div class="chart-container">
+        <h2>Tren Tekanan Darah</h2>
+        <canvas id="bloodPressureChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h2>Distribusi Status Lansia</h2>
+        <canvas id="statusChart"></canvas>
+      </div>
+    </section>
+  </div>
+
+        <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/sidebar.js"></script>
+  <script type="module" src="js/script.js"></script>
+</body>
+</html>

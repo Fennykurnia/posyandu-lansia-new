@@ -1,6 +1,16 @@
 // =========================================================
 // FILE: js/login.js
+// Tujuan: Menangani proses login akun menggunakan Firebase Authentication
 // =========================================================
+
+// --- PENTING: IMPORT MODUL FIREBASE DARI FILE KONFIGURASI ---
+import { auth } from './firebase-config.js'; 
+// Catatan: Pastikan firebase-config.js meng-export 'auth'
+
+// Pengecekan sederhana apakah modul dimuat
+if (!auth) {
+    console.error("FIREBASE ERROR: Firebase Auth belum terinisialisasi. Cek import.");
+}
 
 document.addEventListener('DOMContentLoaded', function() {
     console.log("🔄 Login.js loaded");
@@ -8,18 +18,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const loginForm = document.getElementById('loginForm');
     const loginError = document.getElementById('loginError');
 
-    // Cek Firebase tersedia
-    if (typeof firebase === 'undefined') {
-        console.error("❌ Firebase SDK tidak tersedia!");
-        alert("Error: Firebase SDK tidak dimuat. Refresh halaman.");
-        return;
-    }
-
-    if (typeof firebase.auth !== 'function') {
-        console.error("❌ Firebase Auth tidak tersedia!");
-        alert("Error: Firebase Auth tidak dimuat. Refresh halaman.");
-        return;
-    }
+    // --- HAPUS SEMUA Pengecekan Global 'firebase' yang Lama (Baris 13-25) ---
+    // Logika sudah ditangani oleh 'import' di atas.
 
     console.log("✅ Firebase Auth tersedia");
 
@@ -48,7 +48,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         try {
-            const userCredential = await firebase.auth().signInWithEmailAndPassword(email, password);
+            // --- GANTI DENGAN auth.signInWithEmailAndPassword ---
+            const userCredential = await auth.signInWithEmailAndPassword(email, password);
             const user = userCredential.user;
             
             console.log("✅ Login berhasil! UID:", user.uid);

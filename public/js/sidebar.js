@@ -3,15 +3,24 @@
 // Tujuan: Generate sidebar, inisialisasi profile, dan proteksi halaman.
 // =========================================================
 
+// --- PENTING: IMPORT MODUL FIREBASE DARI FILE KONFIGURASI ---
+import { auth, db } from './firebase-config.js'; 
+// Catatan: 'db' harus di-export dari firebase-config.js untuk Firestore
+
+// Pengecekan sederhana apakah modul dimuat
+if (!auth || !db) {
+    console.error("FIREBASE ERROR: Firebase Auth/Firestore belum terinisialisasi. Cek import.");
+}
+
+
 document.addEventListener('DOMContentLoaded', function() {
     
-    if (typeof firebase === 'undefined') {
-        console.error("FIREBASE ERROR: Firebase SDK belum dimuat.");
-        return;
-    }
-    
+    // --- HAPUS Pengecekan Global 'firebase' yang Lama ---
+    // if (typeof firebase === 'undefined') { ... }
+
     // 1. PROTEKSI HALAMAN & MUAT SIDEBAR
-    firebase.auth().onAuthStateChanged(async function(user) {
+    // Menggunakan auth.onAuthStateChanged dari import
+    auth.onAuthStateChanged(async function(user) {
         const currentPage = getCurrentPage();
         const publicPages = ['login.html', 'lupa_password.html', 'register.html'];
 
@@ -23,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         } else {
             // Jika user login, muat sidebar dan data profil dari Firestore
-            // Ambil data profil dari Firestore. Jika gagal, gunakan data Auth saja.
+            // Ambil data profil dari Firestore. 
             const profileData = await fetchProfileDataFromFirestore(user.uid, user.email);
             
             // PENTING: Panggil generateSidebar di sini (setelah fetch data)
@@ -35,18 +44,17 @@ document.addEventListener('DOMContentLoaded', function() {
     async function fetchProfileDataFromFirestore(uid, email) {
         // Fallback profile dari data Auth jika Firestore gagal
         let profile = { 
-            nama: firebase.auth().currentUser.displayName || email, 
+            // Menggunakan user.displayName, yang sudah ada di scope onAuthStateChanged
+            nama: auth.currentUser?.displayName || email, 
             email: email,
             role: 'Petugas', 
             photo: getDefaultAvatarSidebar() 
         };
 
-        if (typeof db === 'undefined') {
-            console.error("Firestore 'db' object not found.");
-            return profile;
-        }
+        // db sudah diimport, tidak perlu pengecekan global
         
         try {
+            // Menggunakan db yang diimport
             const doc = await db.collection('users').doc(uid).get();
             if (doc.exists) {
                 // Gabungkan data Auth dengan data Firestore
@@ -99,7 +107,8 @@ document.addEventListener('DOMContentLoaded', function() {
     function handleLogout(e) {
         e.preventDefault();
         if (confirm("Anda yakin ingin logout?")) {
-            firebase.auth().signOut().then(() => {
+            // Menggunakan auth.signOut dari import
+            auth.signOut().then(() => {
                 window.location.href = 'login.html';
             }).catch((error) => {
                 console.error("Error saat logout:", error);
@@ -126,10 +135,11 @@ document.addEventListener('DOMContentLoaded', function() {
         return page || 'index.html';
     }
 
+    // Menggunakan auth.currentUser dari import
     window.updateSidebarProfile = function() {
         // Muat ulang data profil dan sidebar
-        firebase.auth().currentUser.reload().then(() => {
-            fetchProfileDataFromFirestore(firebase.auth().currentUser.uid, firebase.auth().currentUser.email)
+        auth.currentUser?.reload().then(() => {
+            fetchProfileDataFromFirestore(auth.currentUser.uid, auth.currentUser.email)
                 .then(generateSidebar);
         });
     }

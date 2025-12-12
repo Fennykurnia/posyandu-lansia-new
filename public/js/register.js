@@ -1,19 +1,21 @@
 // =========================================================
-// FILE: js/register.js
+// FILE: public/js/register.js
 // Tujuan: Menangani proses registrasi akun baru menggunakan Firebase Auth dan Firestore
-// Catatan: Membutuhkan 'db' (Firestore) dan 'firebase.auth()'
 // =========================================================
+
+// --- PENTING: IMPORT MODUL FIREBASE DARI FILE KONFIGURASI ---
+import { auth, db, FieldValue } from './firebase-config.js'; 
+// Catatan: Pastikan firebase-config.js meng-export 'auth', 'db', dan 'FieldValue'
+
+// Pengecekan sederhana apakah modul dimuat
+if (!auth || !db) {
+    console.error("FIREBASE ERROR: Firebase Auth/Firestore belum terinisialisasi. Cek import.");
+}
 
 document.addEventListener('DOMContentLoaded', function() {
     const registrationForm = document.getElementById('registrationForm');
     const registrationMessage = document.getElementById('registrationMessage'); 
 
-    // --- Pengecekan Firebase ---
-    if (typeof firebase === 'undefined' || typeof db === 'undefined') {
-        console.error("FIREBASE ERROR: Firebase SDK atau Konfigurasi belum dimuat.");
-        return;
-    }
-    
     // --- UTILITY FUNCTION: Tampilkan Pesan ---
     function displayMessage(text, type) {
         // Hapus class lama
@@ -62,24 +64,24 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        if (password.length < 6) { // Firebase default minimum 6 karakter
+        if (password.length < 6) { 
             displayMessage('Kata Sandi harus minimal 6 karakter.', 'error');
             return;
         }
 
         try {
             // 3. Buat Akun Pengguna di Firebase Authentication
-            const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
+            // Menggunakan 'auth' yang diimport
+            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
             const user = userCredential.user;
             
             // 4. Update Nama Tampilan di Firebase Auth
+            // Metode ini masih berlaku di SDK modern
             await user.updateProfile({
                 displayName: fullName
             });
 
             // 5. Simpan Data Profil Tambahan ke Firestore (Koleksi 'users')
-            // Data Puskesmas kita ambil dari profile default (asumsi semua user adalah bagian dari Puskesmas yang sama)
-            // Anda bisa mendapatkan data profile default dari Local Storage di js/sidebar.js
             const defaultProfile = {
                 namaPuskesmas: 'Puskesmas Semudun', 
                 wilayahKerja: 'Kecamatan Sungai Kunyit',
@@ -87,6 +89,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 role: 'Administrator' // Set peran awal
             };
             
+            // Menggunakan 'db' yang diimport
             await db.collection('users').doc(user.uid).set({
                 uid: user.uid,
                 nama: fullName,
@@ -94,10 +97,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 role: defaultProfile.role,
                 namaPuskesmas: defaultProfile.namaPuskesmas,
                 wilayahKerja: defaultProfile.wilayahKerja,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                // Menggunakan 'FieldValue' yang diimport
+                createdAt: FieldValue.serverTimestamp(),
             });
             
-
             displayMessage(`✅ Pendaftaran Berhasil! Akun ${email} telah dibuat.`, 'success');
             
             // Redirect ke halaman login
