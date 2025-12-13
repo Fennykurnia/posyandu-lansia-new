@@ -3,13 +3,17 @@
 // Tujuan: Mengambil data Lansia dan Pemeriksaan dari Firestore untuk metrik dan grafik.
 // =========================================================
 
+// --- PENTING: IMPORT MODUL FIREBASE DARI FILE KONFIGURASI ---
+import { db } from './firebase-config.js'; 
+
 document.addEventListener('DOMContentLoaded', function() {
     
-    // --- Pengecekan Firebase ---
-    if (typeof db === 'undefined') {
+    // --- HAPUS Pengecekan Global 'db' yang Lama ---
+    if (!db) {
         console.error("FIREBASE ERROR: Objek 'db' (Firestore) tidak terdefinisi.");
         // Set fallback loading message
-        document.getElementById('totalLansiaCard').textContent = '...';
+        const cardEl = document.querySelector('.card.blue h3 + p'); // Cari elemen p di dalam card blue
+        if (cardEl) cardEl.textContent = '...';
         return;
     }
     
@@ -17,17 +21,18 @@ document.addEventListener('DOMContentLoaded', function() {
     
     async function hitungDanTampilkanMetrik() {
         // Tampilkan loading state awal
-        document.getElementById('totalLansiaCard').textContent = '...';
+        const totalLansiaCard = document.querySelector('.card.blue p');
+        if (totalLansiaCard) totalLansiaCard.textContent = '...';
         
         try {
-            // A. Ambil data Lansia dari Firestore
+            // A. Ambil data Lansia dari Firestore (Menggunakan db dari import)
             const lansiaSnapshot = await db.collection('lansia').get();
             const daftarLansia = [];
             lansiaSnapshot.forEach(doc => {
                 daftarLansia.push(doc.data());
             });
 
-            // B. Ambil data Pemeriksaan dari Firestore
+            // B. Ambil data Pemeriksaan dari Firestore (Menggunakan db dari import)
             const pemeriksaanSnapshot = await db.collection('pemeriksaan').get();
             const daftarPemeriksaan = [];
             pemeriksaanSnapshot.forEach(doc => {
@@ -57,39 +62,40 @@ document.addEventListener('DOMContentLoaded', function() {
                     diabetesCount++;
                 }
             });
-
-            // --- 3. Tampilkan di Cards ---
-            document.getElementById('totalLansiaCard').textContent = totalLansia;
-            document.getElementById('lansiaAktifCard').textContent = lansiaAktif;
-            document.getElementById('hipertensiCard').textContent = hipertensiCount;
-            document.getElementById('diabetesCard').textContent = diabetesCount;
+            
+            // --- 3. Tampilkan di Cards (Menggunakan query selector yang lebih robust) ---
+            // Asumsi: Urutan card sama dengan urutan di index.html (Total Lansia, Lansia Aktif, Hipertensi, Diabetes)
+            const cardElements = document.querySelectorAll('.cards p'); 
+            if (cardElements[0]) cardElements[0].textContent = totalLansia;
+            if (cardElements[1]) cardElements[1].textContent = lansiaAktif;
+            if (cardElements[2]) cardElements[2].textContent = hipertensiCount;
+            if (cardElements[3]) cardElements[3].textContent = diabetesCount;
 
             // --- 4. Panggil fungsi untuk mengisi Chart ---
             renderDashboardCharts(statusCounts, daftarPemeriksaan);
 
         } catch (error) {
             console.error("Error mengambil data untuk Dashboard:", error);
-            document.getElementById('totalLansiaCard').textContent = 'Error';
+            const totalLansiaCard = document.querySelector('.card.blue p');
+            if (totalLansiaCard) totalLansiaCard.textContent = 'Error';
         }
     }
 
-    // --- 2. LOGIKA UNTUK CHART ---
-    
+    // --- 2. LOGIKA UNTUK CHART (TIDAK ADA PERUBAHAN) ---
     function renderDashboardCharts(statusCounts, daftarPemeriksaan) {
+        // ... (Logika Chart.js Anda tetap sama)
         
-        // --- GRAFIK 1: Tren Tekanan Darah (Menggunakan Data Nyata Pemeriksaan) ---
-        
+        // --- GRAFIK 1: Tren Tekanan Darah ---
         const bpData = processBloodPressureData(daftarPemeriksaan);
-
         const ctx1 = document.getElementById('bloodPressureChart').getContext('2d');
         const bloodPressureChart = new Chart(ctx1, {
             type: 'line',
             data: {
-                labels: bpData.labels, // Tanggal/Bulan dari data pemeriksaan
+                labels: bpData.labels, 
                 datasets: [{
                     label: 'TD Sistolik Rata-rata (mmHg)',
                     data: bpData.sistolik, 
-                    borderColor: '#c62828', // Merah untuk Sistolik
+                    borderColor: '#c62828', 
                     backgroundColor: 'rgba(198, 40, 40, 0.1)',
                     tension: 0.4,
                     fill: false
@@ -97,7 +103,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 {
                     label: 'TD Diastolik Rata-rata (mmHg)',
                     data: bpData.diastolik, 
-                    borderColor: '#0d6efd', // Biru untuk Diastolik
+                    borderColor: '#0d6efd', 
                     backgroundColor: 'rgba(13, 110, 253, 0.1)',
                     tension: 0.4,
                     fill: false
@@ -108,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 maintainAspectRatio: false, 
                 scales: {
                     y: {
-                        min: 60, // Sesuaikan skala y agar grafik TD lebih representatif
+                        min: 60, 
                         max: 180,
                         title: { display: true, text: 'Tekanan Darah (mmHg)' }
                     },
@@ -123,11 +129,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        // --- GRAFIK 2: Distribusi Status Lansia (Data dari Firestore) ---
-        
+        // --- GRAFIK 2: Distribusi Status Lansia ---
         const labels = Object.keys(statusCounts);
         const data = Object.values(statusCounts);
-
         const backgroundColors = labels.map(label => {
             if (label.toLowerCase().includes('hipertensi')) return '#c62828';
             if (label.toLowerCase().includes('diabetes')) return '#6a1b9a';
@@ -156,16 +160,15 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // --- UTILITY KHUSUS: MEMPROSES DATA TEKANAN DARAH ---
+    // --- UTILITY KHUSUS: MEMPROSES DATA TEKANAN DARAH (TIDAK ADA PERUBAHAN) ---
     function processBloodPressureData(pemeriksaanData) {
         if (!pemeriksaanData || pemeriksaanData.length === 0) {
-            return { labels: ['Jan'], sistolik: [120], diastolik: [80] }; // Data simulasi jika kosong
+            return { labels: ['Jan'], sistolik: [120], diastolik: [80] }; 
         }
         
         // 1. Kelompokkan data berdasarkan tanggal
         const groupedByDate = {};
         pemeriksaanData.forEach(p => {
-            // Ambil tanggal dalam format YYYY-MM-DD
             const dateKey = p.tanggal; 
             
             if (p.tekananDarahSistolik && p.tekananDarahDiastolik) {
@@ -179,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         // 2. Hitung rata-rata dan siapkan untuk Chart.js
-        const labels = Object.keys(groupedByDate).sort(); // Urutkan tanggal
+        const labels = Object.keys(groupedByDate).sort(); 
         const sistolikAvg = [];
         const diastolikAvg = [];
         
@@ -188,8 +191,6 @@ document.addEventListener('DOMContentLoaded', function() {
             sistolikAvg.push(Math.round(group.totalSistolik / group.count));
             diastolikAvg.push(Math.round(group.totalDiastolik / group.count));
         });
-
-        // Jika data terlalu banyak, mungkin perlu di-resample per minggu/bulan di aplikasi nyata
         
         return { 
             labels: labels, 
