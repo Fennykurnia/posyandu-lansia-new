@@ -1,48 +1,114 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Posyandu Lansia</title>
-  
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
-  
-  <link rel="stylesheet" href="css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Posyandu Lansia</title>
+
+    <!-- CSS Utama -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <div class="sidebar" id="sidebar">
-  </div>
 
-  <div class="main">
-    <header>
-      <h1>Dashboard Posyandu Lansia</h1>
-      <p>Wilayah Kerja Puskesmas Semudun</p>
-    </header>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-loading">
+            <div style="text-align: center; margin-bottom: 30px; padding-top: 40px;">
+                <div class="skeleton skeleton-avatar"></div>
+                <div class="skeleton skeleton-text short"></div>
+                <div class="skeleton skeleton-text short"></div>
+            </div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+        </div>
+    </div>
 
-    <section class="cards">
-      <div class="card blue"><h3>Total Lansia</h3><p>156</p></div>
-      <div class="card green"><h3>Lansia Aktif</h3><p>124</p></div>
-      <div class="card red"><h3>Hipertensi</h3><p>48</p></div>
-      <div class="card purple"><h3>Diabetes</h3><p>22</p></div>
-    </section>
+    <!-- Main Content -->
+    <div class="main">
 
-    <section class="charts">
-      <div class="chart-container">
-        <h2>Tren Tekanan Darah</h2>
-        <canvas id="bloodPressureChart"></canvas>
-      </div>
-      <div class="chart-container">
-        <h2>Distribusi Status Lansia</h2>
-        <canvas id="statusChart"></canvas>
-      </div>
-    </section>
-  </div>
+        <!-- Header -->
+        <header>
+            <h1><i class="fas fa-chart-line"></i> Dashboard Utama</h1>
+            <p>
+                Selamat datang, <strong id="userNameDisplay">Pengguna</strong>! 
+                Berikut adalah ringkasan data kesehatan Posyandu Lansia.
+            </p>
+        </header>
 
-    <script type="module" src="js/firebase-config.js"></script>
-  <script type="module" src="js/sidebar.js"></script>
-  <script type="module" src="js/script.js"></script>
+        <!-- Statistik Cards -->
+        <section class="cards">
+            <div class="card blue">
+                <h3><i class="fas fa-users"></i> Total Lansia Terdaftar</h3>
+                <p id="totalLansia">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </p>
+            </div>
+
+            <div class="card green">
+                <h3><i class="fas fa-user-check"></i> Lansia Aktif (12 Bln)</h3>
+                <p id="lansiaAktif">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </p>
+            </div>
+
+            <div class="card red">
+                <h3><i class="fas fa-heartbeat"></i> Kasus Hipertensi</h3>
+                <p id="kasusHipertensi">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </p>
+            </div>
+
+            <div class="card purple">
+                <h3><i class="fas fa-syringe"></i> Kasus Diabetes</h3>
+                <p id="kasusDiabetes">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </p>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts">
+
+            <!-- Chart: Tren Tekanan Darah -->
+            <div class="chart-container">
+                <h2><i class="fas fa-chart-line"></i> Tren Tekanan Darah Rata-rata</h2>
+                <div class="chart-box">
+                    <canvas id="bloodPressureChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart: Distribusi Status -->
+            <div class="chart-container">
+                <h2><i class="fas fa-chart-pie"></i> Distribusi Status Lansia</h2>
+                <div class="chart-box">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Scripts (URUTAN PENTING - JANGAN DIUBAH!) -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/index.js"></script>
+
 </body>
 </html>

@@ -1,90 +1,175 @@
 // =========================================================
-// FILE: js/login.js
-// Tujuan: Menangani proses login akun menggunakan Firebase Authentication
+// FILE: js/login.js (KEMBALI KE ALUR DASAR: TANPA EMAIL VERIFICATION CHECK)
+// Tujuan: Menangani proses masuk (login).
 // =========================================================
 
-// --- PENTING: IMPORT MODUL FIREBASE DARI FILE KONFIGURASI ---
-import { auth } from './firebase-config.js'; 
-// Catatan: Pastikan firebase-config.js meng-export 'auth'
-
-// Pengecekan sederhana apakah modul dimuat
-if (!auth) {
-    console.error("FIREBASE ERROR: Firebase Auth belum terinisialisasi. Cek import.");
-}
-
 document.addEventListener('DOMContentLoaded', function() {
-    console.log("🔄 Login.js loaded");
-    
-    const loginForm = document.getElementById('loginForm');
-    const loginError = document.getElementById('loginError');
-
-    // --- HAPUS SEMUA Pengecekan Global 'firebase' yang Lama (Baris 13-25) ---
-    // Logika sudah ditangani oleh 'import' di atas.
-
-    console.log("✅ Firebase Auth tersedia");
-
-    if (loginForm) {
-        loginForm.addEventListener('submit', handleLogin);
+    // Memastikan Firebase tersedia
+    if (typeof window.auth === 'undefined') {
+        console.error("FIREBASE ERROR: Auth tidak terdefinisi.");
+        showFirebaseError();
+        return;
     }
 
-    async function handleLogin(e) {
-        e.preventDefault();
-        console.log("🔄 Form submitted");
+    console.log('🚀 Login page loading...');
+
+    const auth = window.auth;
+
+    // Referensi elemen DOM
+    const loginForm = document.getElementById('loginForm');
+    const loginMessage = document.getElementById('loginMessage');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+
+    // --- FUNGSI: Show Firebase Error ---
+    function showFirebaseError() {
+        if (loginMessage) {
+            const spanElement = loginMessage.querySelector("span");
+            if (spanElement) {
+                spanElement.textContent = "Firebase belum siap. Silakan refresh halaman.";
+            }
+            loginMessage.classList.remove('hidden');
+        }
+    }
+
+    // --- FUNGSI: Show Message (Error atau Success) ---
+    function showMessage(message, type = 'error') {
+        if (!loginMessage) return;
+
+        const spanElement = loginMessage.querySelector('span');
+        const iconElement = loginMessage.querySelector('i');
+
+        loginMessage.classList.remove('hidden', 'error', 'success');
         
-        // Sembunyikan error
-        if (loginError) {
-            loginError.classList.add('hidden');
+        if (type === 'success') {
+            loginMessage.classList.add('success');
+            loginMessage.style.background = '#d4edda';
+            loginMessage.style.color = '#155724';
+            loginMessage.style.border = '1px solid #c3e6cb';
+            if (iconElement) {
+                iconElement.className = 'fa-solid fa-circle-check';
+            }
+        } else {
+            loginMessage.classList.add('error');
+            loginMessage.style.background = '#ffebee';
+            loginMessage.style.color = '#c62828';
+            loginMessage.style.border = '1px solid #ef9a9a';
+            if (iconElement) {
+                iconElement.className = 'fa-solid fa-circle-exclamation';
+            }
         }
 
-        // Ambil data
-        const email = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value;
-
-        console.log("🔄 Attempting login with:", email);
-
-        if (!email || !password) {
-            showError('Email dan Password harus diisi!');
-            return;
+        if (spanElement) {
+            spanElement.textContent = message;
         }
 
-        try {
-            // --- GANTI DENGAN auth.signInWithEmailAndPassword ---
-            const userCredential = await auth.signInWithEmailAndPassword(email, password);
-            const user = userCredential.user;
-            
-            console.log("✅ Login berhasil! UID:", user.uid);
-            
-            // Redirect
-            window.location.href = 'index.html';
+        if (type === 'error') {
+            setTimeout(() => {
+                hideMessage();
+            }, 5000);
+        }
+    }
 
-        } catch (error) {
-            console.error("❌ Login error:", error.code, error.message);
+    // --- FUNGSI: Hide Message ---
+    function hideMessage() {
+        if (loginMessage) {
+            loginMessage.classList.add('hidden');
+        }
+    }
 
-            let errorMessage = "Terjadi kesalahan saat login.";
+    // --- CEK: Jika user sudah login → redirect ke dashboard ---
+    auth.onAuthStateChanged(function(user) {
+        if (user) {
+            console.log('✅ User sudah login, redirect ke dashboard...');
+            window.location.href = 'index.html'; 
+        }
+    });
 
-            if (error.code === 'auth/user-not-found') {
-                errorMessage = "Email tidak terdaftar.";
-            } else if (error.code === 'auth/wrong-password') {
-                errorMessage = "Password salah.";
-            } else if (error.code === 'auth/invalid-email') {
-                errorMessage = "Format email tidak valid.";
-            } else if (error.code === 'auth/too-many-requests') {
-                errorMessage = "Terlalu banyak percobaan. Coba lagi nanti.";
-            } else {
-                errorMessage = error.message;
+    // --- HANDLE: Submit Login Form ---
+    if (loginForm) {
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            hideMessage();
+
+            if (!email) {
+                showMessage('Email tidak boleh kosong!'); return;
             }
 
-            showError(errorMessage);
-        }
+            if (!password) {
+                showMessage('Password tidak boleh kosong!'); return;
+            }
+
+            // Disable button dan tampilkan loading
+            const submitButton = loginForm.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                const originalHTML = submitButton.innerHTML;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Masuk...';
+
+                try {
+                    console.log('🔑 Mencoba login user dengan email:', email);
+
+                    // 1. Proses Login menggunakan Firebase Authentication
+                    const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                    const user = userCredential.user; 
+                    
+                    // Pengecekan email verification dihilangkan
+
+                    console.log('✅ Login berhasil!');
+
+                    // Tampilkan pesan sukses dan redirect
+                    showMessage('✅ Berhasil masuk! Mengarahkan ke dashboard...', 'success');
+
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+
+                } catch (error) {
+                    console.error('❌ Login gagal:', error);
+
+                    let errorMessage = 'Login gagal. Periksa kembali email dan password Anda.';
+
+                    switch (error.code) {
+                        case 'auth/invalid-email':
+                        case 'auth/user-disabled':
+                        case 'auth/user-not-found':
+                            errorMessage = 'Email tidak terdaftar atau telah dinonaktifkan.';
+                            break;
+                        case 'auth/wrong-password':
+                            errorMessage = 'Password salah. Periksa kembali password Anda.';
+                            break;
+                        case 'auth/network-request-failed':
+                            errorMessage = 'Gagal terhubung ke server. Periksa koneksi internet Anda.';
+                            break;
+                        default:
+                            errorMessage = `Login gagal: ${error.message}`;
+                    }
+
+                    // Tampilkan pesan error
+                    showMessage(errorMessage);
+
+                } finally {
+                    // Kembalikan button ke state normal
+                    if (submitButton) {
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = originalHTML;
+                    }
+                }
+            }
+        });
     }
 
-    function showError(message) {
-        if (!loginError) return;
-        
-        const errorSpan = loginError.querySelector('span');
-        if (errorSpan) {
-            errorSpan.textContent = message;
+    // --- HANDLE: Clear message saat user mulai mengetik ---
+    const allInputs = [emailInput, passwordInput];
+    allInputs.forEach(input => {
+        if (input) {
+            input.addEventListener('input', hideMessage);
         }
-        loginError.classList.remove('hidden');
-    }
+    });
+
+    console.log('✅ Login.js loaded successfully');
 });

@@ -1,76 +1,121 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=0.9"> 
-    <title>Registrasi Akun - Posyandu Lansia</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun - Posyandu Lansia</title>
 
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="login-page">
-    
-    <div class="login-wrapper">
-        <div class="login-header">
-            <div class="logo-circle">
-                <i class="fa-solid fa-user-plus"></i> </div>
-            <h2>Daftar Akun Baru</h2>
-            <p>Silakan isi detail akun untuk mendaftar</p>
-        </div>
+    
+    <div class="login-wrapper">
+        <div class="login-header">
+            <div class="logo-circle">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h2>Daftar Akun Posyandu</h2>
+            <p>Silakan buat akun untuk mulai mengelola data</p>
+        </div>
 
-        <form id="registrationForm">
-            <div class="input-group">
-                <label for="fullName">Nama Lengkap</label>
-                <div class="input-field">
-                    <i class="fa-solid fa-id-card"></i>
-                    <input type="text" id="fullName" name="fullName" placeholder="Masukkan nama lengkap" required>
-                </div>
-            </div>
-            
-            <div class="input-group">
-                <label for="email">Email</label>
-                <div class="input-field">
-                    <i class="fa-solid fa-envelope"></i>
-                    <input type="email" id="email" name="email" placeholder="Masukkan alamat email" required>
-                </div>
-            </div>
+        <form id="registerForm">
+            
+            <div class="input-group">
+                <label for="namaLengkap">
+                    <i class="fa-solid fa-user"></i> Nama Lengkap
+                </label>
+                <div class="input-field">
+                    <i class="fa-solid fa-user"></i>
+                    <input 
+                        type="text" 
+                        id="namaLengkap" 
+                        name="namaLengkap" 
+                        placeholder="Masukkan nama lengkap Anda" 
+                        required
+                        autocomplete="name"
+                    >
+                </div>
+            </div>
 
-            <div class="input-group">
-                <label for="password">Kata Sandi (Min. 6 Karakter)</label>
-                <div class="input-field">
-                    <i class="fa-solid fa-lock"></i>
-                    <input type="password" id="password" name="password" placeholder="Buat kata sandi" required minlength="6">
-                </div>
-            </div>
+            <div class="input-group">
+                <label for="email">
+                    <i class="fa-solid fa-envelope"></i> Email
+                </label>
+                <div class="input-field">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="Masukkan email Anda" 
+                        required
+                        autocomplete="email"
+                    >
+                </div>
+            </div>
 
-            <div class="input-group">
-                <label for="confirmPassword">Konfirmasi Kata Sandi</label>
-                <div class="input-field">
-                    <i class="fa-solid fa-lock"></i> 
-                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Ketik ulang kata sandi" required>
-                </div>
-            </div>
+            <div class="input-group">
+                <label for="password">
+                    <i class="fa-solid fa-lock"></i> Password
+                </label>
+                <div class="input-field">
+                    <i class="fa-solid fa-lock"></i>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        placeholder="Buat password (min 6 karakter)" 
+                        required
+                        autocomplete="new-password"
+                    >
+                </div>
+            </div>
 
-            <div id="registrationMessage" class="error hidden">
-                <i class="fa-solid fa-circle-exclamation"></i> 
-                <span>Terjadi kesalahan saat pendaftaran!</span>
-            </div>
+            <div class="input-group">
+                <label for="confirmPassword">
+                    <i class="fa-solid fa-lock"></i> Konfirmasi Password
+                </label>
+                <div class="input-field">
+                    <i class="fa-solid fa-lock"></i>
+                    <input 
+                        type="password" 
+                        id="confirmPassword" 
+                        name="confirmPassword" 
+                        placeholder="Ulangi password Anda" 
+                        required
+                        autocomplete="new-password"
+                    >
+                </div>
+            </div>
 
-            <button type="submit" class="btn-login">
-                DAFTAR <i class="fa-solid fa-user-plus"></i>
-            </button>
-        </form>
-        
-        <div class="login-footer">
-            <p>Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
-        </div>
-    </div>
+            <div id="registerMessage" class="error hidden">
+                <i class="fa-solid fa-circle-exclamation"></i> 
+                <span>Pesan pendaftaran akan muncul di sini.</span>
+            </div>
 
-    <script type="module" src="js/firebase-config.js"></script>
-    <script type="module" src="js/register.js"></script>
-    
+            <button type="submit" class="btn-login">
+                <i class="fa-solid fa-user-plus"></i> Daftar
+            </button>
+        </form>
+        
+        <div class="login-footer">
+            <p style="margin: 15px 0 5px 0; color: #666; font-size: 14px;">
+                Sudah punya akun?
+            </p>
+            <a href="login.html" style="font-size: 15px; font-weight: 600;">
+                <i class="fa-solid fa-sign-in-alt"></i> Masuk Sekarang
+            </a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/register.js"></script>
+
 </body>
 </html>

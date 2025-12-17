@@ -1,51 +1,389 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Data Lansia - Posyandu Lansia</title>
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Lansia - Posyandu Lansia</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Optimasi lebar kolom tabel */
+        .data-table th:nth-child(1) { width: 50px; } /* No */
+        .data-table th:nth-child(2) { width: 180px; } /* Nama */
+        .data-table th:nth-child(3) { width: 80px; } /* Umur */
+        .data-table th:nth-child(4) { width: 100px; } /* Jenis Kelamin */
+        .data-table th:nth-child(5) { width: auto; min-width: 200px; } /* Alamat */
+        .data-table th:nth-child(6) { width: 130px; } /* Status */
+        .data-table th:nth-child(7) { width: 200px; } /* Aksi */
+
+        /* Styling tombol aksi lebih compact dan rapi */
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: nowrap;
+        }
+
+        .action-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .action-btn i {
+            font-size: 11px;
+        }
+
+        /* Tombol Riwayat - Biru */
+        .view-btn {
+            background-color: #3498db;
+            color: white;
+        }
+        .view-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Tombol Edit - Hijau */
+        .edit-btn {
+            background-color: #27ae60;
+            color: white;
+        }
+        .edit-btn:hover {
+            background-color: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+        }
+
+        /* Tombol Hapus - Merah */
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .delete-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Responsif untuk layar kecil */
+        @media (max-width: 1400px) {
+            .data-table th:nth-child(7) { width: 180px; }
+            .action-btn {
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .action-buttons {
+                flex-direction: column;
+                gap: 4px;
+            }
+            .data-table th:nth-child(7) { width: 100px; }
+        }
+
+        /* Status badge yang lebih compact */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            text-transform: capitalize;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        
+        .status-normal {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        
+        .status-warning {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            border: 1px solid #fbbf24;
+        }
+        
+        .status-danger {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border: 1px solid #f87171;
+        }
+        
+        .status-info {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+            border: 1px solid #60a5fa;
+        }
+
+        /* Alignment teks */
+        .data-table td:nth-child(1),
+        .data-table td:nth-child(3),
+        .data-table td:nth-child(4),
+        .data-table td:nth-child(6) {
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-  <div class="sidebar" id="sidebar">
-  </div>
-
-  <div class="main">
-    <header>
-      <h1>Data Lansia</h1>
-      <p>Wilayah Kerja Puskesmas Semudun</p>
-    </header>
-    
-    <div style="margin-bottom: 20px;">
-        <a href="tambah_lansia.html" class="button">Tambah Data Lansia Baru</a> 
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-loading">
+            <div style="text-align: center; margin-bottom: 30px; padding-top: 40px;">
+                <div class="skeleton skeleton-avatar"></div>
+                <div class="skeleton skeleton-text short"></div>
+                <div class="skeleton skeleton-text short"></div>
+            </div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+        </div>
     </div>
 
-    <section class="data-section">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Nama</th>
-            <th>Umur</th>
-            <th>Jenis Kelamin</th>
-            <th>Alamat</th>
-            <th>Status Kesehatan</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="dataLansiaTableBody">
-          </tbody>
-      </table>
-    </section>
-  </div>
-  
-  <script src="js/sidebar.js"></script>
-    <script src="js/script.js"></script>
+    <!-- Main Content -->
+    <div class="main">
+        <!-- Header -->
+        <header>
+            <h1><i class="fas fa-users"></i> Data Lansia</h1>
+            <p>Wilayah Kerja Puskesmas Semudun</p>
+        </header>
+        
+        <!-- Button Tambah Data -->
+        <div style="margin-bottom: 20px;">
+            <a href="tambah_lansia.html" class="button">
+                <i class="fas fa-plus-circle"></i> Tambah Data Lansia Baru
+            </a> 
+        </div>
 
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+        <!-- Data Table Section -->
+        <section class="data-section">
+            <h2><i class="fas fa-table"></i> Daftar Lansia Terdaftar</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th style="text-align: left;">Nama</th>
+                            <th>Umur</th>
+                            <th>Jenis Kelamin</th>
+                            <th style="text-align: left;">Alamat</th>
+                            <th>Status Kesehatan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataLansiaTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 30px; color: #999;">
+                                <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 10px;"></i>
+                                <br>Memuat data...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
+    <!-- Custom Scripts -->
     <script src="js/firebase-config.js"></script>
-  <script src="js/data_lansia.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>
+        // =========================================================
+        // Fungsi Load Data Lansia dengan Tombol Aksi yang Rapi
+        // =========================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof window.db === 'undefined' || typeof window.auth === 'undefined') {
+                console.error("FIREBASE ERROR: Koneksi Firebase/Auth tidak ditemukan.");
+                return;
+            }
+
+            const tabelBody = document.getElementById('dataLansiaTableBody');
+            
+            if (!tabelBody) {
+                console.error('ERROR: Element #dataLansiaTableBody tidak ditemukan di HTML!');
+                return;
+            }
+
+            async function loadLansiaData() {
+                try {
+                    tabelBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 30px; color: #999;">
+                                <i class="fas fa-spinner fa-spin" style="font-size: 32px; color: #009879; margin-bottom: 10px;"></i>
+                                <br><strong>Memuat data lansia...</strong>
+                            </td>
+                        </tr>
+                    `;
+
+                    const snapshot = await window.db.collection('lansia')
+                        .orderBy('createdAt', 'desc')
+                        .get();
+
+                    if (snapshot.empty) {
+                        tabelBody.innerHTML = `
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 40px; color: #999;">
+                                    <i class="fas fa-inbox" style="font-size: 64px; color: #e0e0e0; margin-bottom: 15px;"></i>
+                                    <br><strong style="font-size: 18px; color: #333;">Belum ada data lansia</strong>
+                                    <br><small style="color: #666; margin-top: 8px; display: block;">Klik tombol "Tambah Data Lansia Baru" untuk menambahkan data pertama</small>
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+
+                    let html = '';
+                    let nomor = 1;
+
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        const lansiaId = doc.id;
+                        const statusBadge = getStatusBadge(data.status);
+                        
+                        html += `
+                            <tr>
+                                <td>${nomor}</td>
+                                <td style="text-align: left;">${escapeHtml(data.nama || '-')}</td>
+                                <td>${escapeHtml(data.umur || '-')} tahun</td>
+                                <td>${escapeHtml(data.jenisKelamin || '-')}</td>
+                                <td style="text-align: left;">${escapeHtml(data.alamat || '-')}</td>
+                                <td>${statusBadge}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn view-btn" onclick="viewRiwayatLansia('${lansiaId}')" title="Lihat Riwayat Pemeriksaan">
+                                            <i class="fas fa-eye"></i> Riwayat
+                                        </button>
+                                        <button class="action-btn edit-btn" onclick="editLansia('${lansiaId}')" title="Edit Data">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        <button class="action-btn delete-btn" onclick="deleteLansia('${lansiaId}', '${escapeHtml(data.nama)}')" title="Hapus Data">
+                                            <i class="fas fa-trash"></i> Hapus
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                        nomor++;
+                    });
+
+                    tabelBody.innerHTML = html;
+                    console.log(`✅ Berhasil memuat ${snapshot.size} data lansia dari Firestore`);
+
+                } catch (error) {
+                    console.error("Error memuat data lansia:", error);
+                    tabelBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px; color: #e74a3b;">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e74a3b; margin-bottom: 15px;"></i>
+                                <br><strong style="font-size: 18px;">Gagal memuat data</strong>
+                                <br><small style="color: #666; margin: 10px 0; display: block;">${error.message}</small>
+                                <br>
+                                <button onclick="location.reload()" style="margin-top: 15px; padding: 10px 20px; background: #009879; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                                    <i class="fas fa-sync-alt"></i> Coba Lagi
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            function escapeHtml(text) {
+                const map = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                };
+                return String(text).replace(/[&<>"']/g, m => map[m]);
+            }
+
+            function getStatusBadge(status) {
+                if (!status || status === '-') {
+                    return '<span class="status-badge status-normal">Normal</span>';
+                }
+
+                const statusLower = status.toLowerCase();
+                
+                if (statusLower.includes('hipertensi') || statusLower.includes('darah tinggi')) {
+                    return '<span class="status-badge status-warning">Hipertensi</span>';
+                }
+                if (statusLower.includes('diabetes') || statusLower.includes('gula')) {
+                    return '<span class="status-badge status-danger">Diabetes</span>';
+                }
+                if (statusLower.includes('kolesterol')) {
+                    return '<span class="status-badge status-info">Kolesterol Tinggi</span>';
+                }
+                if (statusLower.includes('obesitas') || statusLower.includes('kegemukan')) {
+                    return '<span class="status-badge status-warning">Obesitas</span>';
+                }
+                if (statusLower.includes('keterbatasan gerak') || statusLower.includes('disabilitas')) {
+                    return '<span class="status-badge status-info">Keterbatasan Gerak</span>';
+                }
+                if (statusLower.includes('risiko tinggi') || statusLower.includes('risti')) {
+                    return '<span class="status-badge status-danger">Risiko Tinggi</span>';
+                }
+                
+                return `<span class="status-badge status-normal">${escapeHtml(status)}</span>`;
+            }
+
+            window.viewRiwayatLansia = function(id) {
+                window.location.href = `riwayat_pemeriksaan.html?id=${id}`;
+            };
+
+            window.editLansia = function(id) {
+                window.location.href = `edit_lansia.html?id=${id}`;
+            };
+
+            window.deleteLansia = async function(id, nama) {
+                const konfirmasi = confirm(
+                    `⚠️ KONFIRMASI PENGHAPUSAN\n\n` +
+                    `Apakah Anda yakin ingin menghapus data:\n\n` +
+                    `Nama: ${nama}\n\n` +
+                    `Data yang dihapus tidak dapat dikembalikan!`
+                );
+                
+                if (!konfirmasi) return;
+
+                try {
+                    await window.db.collection('lansia').doc(id).delete();
+                    alert(`✅ Berhasil!\n\nData lansia "${nama}" telah dihapus dari sistem.`);
+                    loadLansiaData();
+                } catch (error) {
+                    console.error("Error menghapus data:", error);
+                    alert(`❌ Gagal menghapus data!\n\nError: ${error.message}`);
+                }
+            };
+
+            loadLansiaData();
+
+            window.db.collection('lansia').onSnapshot(snapshot => {
+                console.log('📡 Firestore data changed, reloading...');
+            }, error => {
+                console.error('❌ Error listening to Firestore:', error);
+            });
+        });
+    </script>
 </body>
 </html>

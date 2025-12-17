@@ -4,155 +4,255 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile - Posyandu Lansia</title>
+
+    <!-- CSS Utama -->
     <link rel="stylesheet" href="css/style.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+
+    <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
-        <!-- Profile Section akan diisi oleh JavaScript -->
+        <div class="sidebar-loading">
+            <div style="text-align: center; margin-bottom: 30px; padding-top: 40px;">
+                <div class="skeleton skeleton-avatar"></div>
+                <div class="skeleton skeleton-text short"></div>
+                <div class="skeleton skeleton-text short"></div>
+            </div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+        </div>
     </div>
 
+    <!-- Main Content -->
     <div class="main">
+
+        <!-- Header -->
         <header>
-            <h1>Profile Pengguna</h1>
-            <p>Kelola informasi akun dan pengaturan Anda</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1><i class="fas fa-user-circle"></i> Profile Pengguna</h1>
+                    <p>Kelola informasi akun dan pengaturan profil Anda</p>
+                </div>
+                <button id="btnTentang" class="btn-about" title="Tentang Aplikasi">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Tentang</span>
+                </button>
+            </div>
         </header>
 
-        <div class="profile-container">
-            <!-- HEADER PROFILE -->
+        <!-- Profile Container -->
+        <section class="profile-container">
+            
+            <!-- Profile Header -->
             <div class="profile-header">
-                <img src="" alt="Profile Picture" class="profile-header-avatar" id="headerAvatar">
-                <h2 id="headerName">Nama Pengguna</h2>
-                <p id="headerRole">Administrator</p>
+                <img src="" alt="Profile" class="profile-header-avatar" id="profileHeaderAvatar">
+                <h2 id="profileName">
+                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                </h2>
+                <p id="profileEmail">
+                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                </p>
             </div>
 
-            <!-- BODY PROFILE -->
+            <!-- Profile Body -->
             <div class="profile-body">
-                <form id="formProfile">
+                <form id="profileForm">
                     
-                    <!-- SECTION: FOTO PROFILE -->
-                    <h3 class="profile-section-title">📸 Foto Profile</h3>
+                    <!-- Section: Informasi Pribadi -->
+                    <h3 class="profile-section-title">
+                        <i class="fas fa-id-card"></i>
+                        Informasi Pribadi
+                    </h3>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="namaLengkap">
+                                <i class="fas fa-user"></i> Nama Lengkap
+                            </label>
+                            <input type="text" id="namaLengkap" name="namaLengkap" placeholder="Masukkan nama lengkap">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="role">
+                                <i class="fas fa-user-tag"></i> Role
+                            </label>
+                            <input type="text" id="role" name="role" readonly style="background: #f8f9fa; cursor: not-allowed;">
+                        </div>
+                    </div>
+
+                    <!-- Section: Foto Profile -->
+                    <h3 class="profile-section-title">
+                        <i class="fas fa-camera"></i>
+                        Foto Profile
+                    </h3>
+                    
                     <div class="upload-photo-section">
+                        <p style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                            <i class="fas fa-info-circle"></i> Upload foto profile Anda (Max: 2MB, Format: JPG/PNG)
+                        </p>
                         <img src="" alt="Current Photo" class="current-photo" id="currentPhoto">
                         <div class="file-input-wrapper">
                             <input type="file" id="photoInput" accept="image/*">
                             <label for="photoInput" class="file-input-label">
-                                📁 Pilih Foto Baru
+                                <i class="fas fa-upload"></i> Upload Foto Baru
                             </label>
                         </div>
-                        <p style="margin-top: 10px; color: #666; font-size: 13px;">
-                            Format: JPG, PNG (Maks. 2MB)
-                        </p>
                     </div>
 
-                    <!-- SECTION: INFORMASI PRIBADI -->
-                    <h3 class="profile-section-title">👤 Informasi Pribadi</h3>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="nama">Nama Lengkap *</label>
-                            <input type="text" id="nama" required placeholder="Masukkan nama lengkap">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="username">Username *</label>
-                            <input type="text" id="username" required placeholder="Masukkan username">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="email">Email</label>
-                            <input type="email" id="email" placeholder="email@example.com">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="noHp">No. Handphone</label>
-                            <input type="tel" id="noHp" placeholder="08xxxxxxxxxx">
-                        </div>
-                    </div>
-
-                    <!-- SECTION: UBAH PASSWORD -->
-                    <h3 class="profile-section-title">🔒 Ubah Password</h3>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="passwordLama">Password Lama</label>
-                            <input type="password" id="passwordLama" placeholder="Kosongkan jika tidak ingin ubah">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="passwordBaru">Password Baru</label>
-                            <input type="password" id="passwordBaru" placeholder="Minimal 6 karakter">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="passwordKonfirmasi">Konfirmasi Password Baru</label>
-                            <input type="password" id="passwordKonfirmasi" placeholder="Ulangi password baru">
-                        </div>
-                    </div>
-
-                    <!-- SECTION: INFORMASI PUSKESMAS -->
-                    <h3 class="profile-section-title">🏥 Informasi Puskesmas</h3>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="namaPuskesmas">Nama Puskesmas</label>
-                            <input type="text" id="namaPuskesmas" placeholder="Puskesmas Semudun">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="wilayahKerja">Wilayah Kerja</label>
-                            <input type="text" id="wilayahKerja" placeholder="Kecamatan...">
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="alamatPuskesmas">Alamat Puskesmas</label>
-                        <textarea id="alamatPuskesmas" placeholder="Jl. ..."></textarea>
-                    </div>
-
-                    <!-- SECTION: PENGATURAN NOTIFIKASI -->
-                    <h3 class="profile-section-title">🔔 Pengaturan Notifikasi</h3>
-                    
-                    <div class="switch-container">
-                        <span>Notifikasi Pemeriksaan Baru</span>
-                        <label class="switch">
-                            <input type="checkbox" id="notifPemeriksaan" checked>
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="switch-container">
-                        <span>Notifikasi Lansia Baru Terdaftar</span>
-                        <label class="switch">
-                            <input type="checkbox" id="notifLansiaBaru" checked>
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="switch-container">
-                        <span>Notifikasi Reminder Pemeriksaan Rutin</span>
-                        <label class="switch">
-                            <input type="checkbox" id="notifReminder" checked>
-                        </label>
-                    </div>
-
-                    <!-- BUTTON GROUP -->
+                    <!-- Button Group -->
                     <div class="button-group">
                         <button type="button" class="btn-cancel" onclick="window.history.back()">
-                            Batal
+                            <i class="fas fa-times"></i> Batal
                         </button>
                         <button type="submit" class="btn-save">
-                            💾 Simpan Perubahan
+                            <i class="fas fa-save"></i> Simpan Perubahan
                         </button>
                     </div>
                 </form>
             </div>
+        </section>
+
+    </div>
+
+    <!-- Modal Tentang Aplikasi -->
+    <div id="aboutModal" class="modal-overlay">
+        <div class="modal-content about-modal">
+            <div class="modal-header">
+                <div class="modal-header-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <h2>Tentang Aplikasi</h2>
+                <button class="modal-close" id="closeAboutModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Logo/Icon Section -->
+                <div class="about-logo">
+                    <div class="logo-circle">
+                        <i class="fas fa-hospital-user"></i>
+                    </div>
+                    <h3>Sistem Informasi Posyandu Lansia</h3>
+                </div>
+
+                <!-- Description -->
+                <div class="about-section">
+                    <h4><i class="fas fa-info-circle"></i> Deskripsi Aplikasi</h4>
+                    <p>
+                        Sistem Informasi Posyandu Lansia adalah aplikasi berbasis web yang dirancang khusus untuk membantu pengelolaan data dan monitoring kesehatan lansia di Puskesmas. 
+                        Aplikasi ini memudahkan petugas kesehatan dalam melakukan pencatatan, pemantauan, dan analisis data kesehatan lansia secara digital dan terorganisir.
+                    </p>
+                </div>
+
+                <!-- Features -->
+                <div class="about-section">
+                    <h4><i class="fas fa-list-check"></i> Fitur Utama</h4>
+                    <ul class="feature-list">
+                        <li>
+                            <i class="fas fa-users"></i>
+                            <div>
+                                <strong>Manajemen Data Lansia</strong>
+                                <span>Pencatatan dan pengelolaan data lengkap lansia</span>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-stethoscope"></i>
+                            <div>
+                                <strong>Form Pemeriksaan PTM</strong>
+                                <span>Input data pemeriksaan penyakit tidak menular</span>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-history"></i>
+                            <div>
+                                <strong>Riwayat Pemeriksaan</strong>
+                                <span>Tracking lengkap rekam medis setiap lansia</span>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-chart-line"></i>
+                            <div>
+                                <strong>Statistik & Analisis</strong>
+                                <span>Dashboard dan laporan kesehatan lansia</span>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <strong>Peta Wilayah</strong>
+                                <span>Visualisasi sebaran lansia berdasarkan lokasi</span>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-file-pdf"></i>
+                            <div>
+                                <strong>Laporan Digital</strong>
+                                <span>Generate laporan dalam format PDF</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Technology Stack -->
+                <div class="about-section">
+                    <h4><i class="fas fa-code"></i> Teknologi yang Digunakan</h4>
+                    <div class="tech-stack">
+                        <span class="tech-badge"><i class="fab fa-html5"></i> HTML5</span>
+                        <span class="tech-badge"><i class="fab fa-css3-alt"></i> CSS3</span>
+                        <span class="tech-badge"><i class="fab fa-js"></i> JavaScript</span>
+                        <span class="tech-badge"><i class="fas fa-fire"></i> Firebase</span>
+                        <span class="tech-badge"><i class="fas fa-chart-bar"></i> Chart.js</span>
+                        <span class="tech-badge"><i class="fas fa-map"></i> Leaflet.js</span>
+                    </div>
+                </div>
+
+                <!-- Developer Info -->
+                <div class="about-section developer-section">
+                    <h4><i class="fas fa-user-tie"></i> Pengembang</h4>
+                    <div class="developer-card">
+                        <div class="developer-icon">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <div class="developer-info">
+                            <h5>Fenny Kurnia</h5>
+                            <p>Fullstack Web Developer</p>
+                            <div class="developer-meta">
+                                <span><i class="fas fa-calendar"></i> 2025</span>
+                                <span><i class="fas fa-code-branch"></i> Version 1.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="about-footer">
+                    <p>
+                        <i class="fas fa-heart" style="color: #e74a3b;"></i>
+                        Dibuat dengan dedikasi untuk meningkatkan pelayanan kesehatan lansia
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
 
-    <script src="js/sidebar.js"></script>
-    <script src="js/script.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
-
+    <!-- Custom Scripts (URUTAN PENTING - JANGAN DIUBAH!) -->
     <script src="js/firebase-config.js"></script>
+    <script src="js/sidebar.js"></script>
     <script src="js/profile.js"></script>
+
 </body>
 </html>

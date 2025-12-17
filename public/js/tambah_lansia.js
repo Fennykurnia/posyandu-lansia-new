@@ -1,128 +1,247 @@
 // =========================================================
-// FILE: js/tambah_lansia.js
-// Tujuan: Mengambil data form dan menyimpannya ke Firestore, 
-//         termasuk penanganan Peta dan pencegahan duplikasi NIK.
-// Catatan: Membutuhkan objek 'db' dari js/firebase-config.js
+// FILE: js/tambah_lansia.js 
+// Tujuan: Menangani formulir tambah lansia baru, integrasi peta Leaflet untuk koordinat, dan penyimpanan ke Firestore.
 // =========================================================
 
-// --- Variabel Global untuk Peta ---
-let pickMap;
-let currentMarker;
-
-// --- Inisialisasi saat halaman dimuat ---
 document.addEventListener('DOMContentLoaded', function() {
-    // Memastikan objek db sudah tersedia dari firebase-config.js
-    if (typeof db === 'undefined') {
-        console.error("FIREBASE ERROR: Objek 'db' (Firestore) tidak terdefinisi. Pastikan js/firebase-config.js dimuat sebelum script ini.");
+    if (typeof window.db === 'undefined' || typeof L === 'undefined') {
+        console.error("ERROR: Firestore (db) atau Leaflet (L) tidak terdefinisi.");
+        alert("Error: Firebase atau Leaflet tidak terload. Periksa koneksi internet.");
         return;
     }
-    initPickMap();
-    setupFormSubmit();
-});
 
-// --- Fungsi Inisialisasi Peta untuk Memilih Lokasi ---
-function initPickMap() {
-    // Koordinat pusat wilayah kerja (default)
-    const centerLat = 0.0450;
-    const centerLng = 108.9700;
-    
-    // Inisialisasi peta
-    pickMap = L.map('pickMap').setView([centerLat, centerLng], 15);
+    const db = window.db;
+    const FieldValue = firebase.firestore.FieldValue;
 
-    // Tambahkan tile layer OpenStreetMap
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors',
-        maxZoom: 19
-    }).addTo(pickMap);
+    const formTambahLansia = document.getElementById('formTambahLansia');
+    const displayLat = document.getElementById('displayLat');
+    const displayLng = document.getElementById('displayLng');
+    const inputLat = document.getElementById('latitude');
+    const inputLng = document.getElementById('longitude');
 
-    // Event klik pada peta untuk menandai lokasi
-    pickMap.on('click', function(e) {
-        const lat = e.latlng.lat.toFixed(6);
-        const lng = e.latlng.lng.toFixed(6);
+    // Koordinat Default (Ganti dengan koordinat pusat wilayah kerja Anda)
+    const initialLat = -6.2000;
+    const initialLng = 106.8167;
+    const initialZoom = 13;
+
+    let map;
+    let marker;
+
+    // Custom Icon untuk Marker
+    const redIcon = L.icon({
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowSize: [41, 41]
+    });
+
+    // --- 1. INISIALISASI PETA LEAFLET ---
+    function initMap() {
+        try {
+            map = L.map('pickMap').setView([initialLat, initialLng], initialZoom);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Event listener saat peta diklik
+            map.on('click', function(e) {
+                addOrUpdateMarker(e.latlng.lat, e.latlng.lng);
+            });
+
+            // Paksa map untuk menyesuaikan ukurannya
+            setTimeout(() => { 
+                map.invalidateSize(); 
+                console.log("Peta berhasil diinisialisasi.");
+            }, 300);
+
+        } catch (error) {
+            console.error("Error inisialisasi peta:", error);
+            alert("Gagal memuat peta. Periksa koneksi internet.");
+        }
+    }
+
+    // Fungsi untuk menambah atau update marker
+    function addOrUpdateMarker(lat, lng) {
+        const latFixed = parseFloat(lat).toFixed(6);
+        const lngFixed = parseFloat(lng).toFixed(6);
 
         // Hapus marker lama jika ada
-        if (currentMarker) {
-            pickMap.removeLayer(currentMarker);
+        if (marker) {
+            map.removeLayer(marker);
         }
 
-        // Buat custom icon untuk marker
-        const customIcon = L.divIcon({
-            className: 'custom-marker',
-            html: '<div style="background-color: #dc3545; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;"><span style="transform: rotate(45deg); font-size: 18px;">📍</span></div>',
-            iconSize: [30, 30],
-            iconAnchor: [15, 30]
+        // Tambah marker baru dengan opsi draggable
+        marker = L.marker([latFixed, lngFixed], { 
+            icon: redIcon,
+            draggable: true // Marker bisa di-drag
+        }).addTo(map);
+
+        // Tambahkan popup
+        marker.bindPopup(`<b>Lokasi Dipilih</b><br>Lat: ${latFixed}<br>Lng: ${lngFixed}`).openPopup();
+
+        // Event saat marker di-drag
+        marker.on('dragend', function(e) {
+            const newLat = e.target.getLatLng().lat.toFixed(6);
+            const newLng = e.target.getLatLng().lng.toFixed(6);
+            updateCoordinates(newLat, newLng);
+            marker.setPopupContent(`<b>Lokasi Dipilih</b><br>Lat: ${newLat}<br>Lng: ${newLng}`).openPopup();
         });
 
-        // Buat marker baru di lokasi yang diklik
-        currentMarker = L.marker([lat, lng], { icon: customIcon })
-            .addTo(pickMap)
-            .bindPopup(`<b>Lokasi Terpilih</b><br>Lat: ${lat}<br>Lng: ${lng}`)
-            .openPopup();
+        // Update koordinat
+        updateCoordinates(latFixed, lngFixed);
+    }
 
-        // Update koordinat di form
-        document.getElementById('latitude').value = lat;
-        document.getElementById('longitude').value = lng;
-        document.getElementById('displayLat').textContent = lat;
-        document.getElementById('displayLng').textContent = lng;
-    });
-}
+    // Fungsi untuk update tampilan koordinat
+    function updateCoordinates(lat, lng) {
+        displayLat.textContent = lat;
+        displayLng.textContent = lng;
+        inputLat.value = lat;
+        inputLng.value = lng;
+    }
 
-// --- Setup Form Submit (MIGRASI KE FIRESTORE) ---
-function setupFormSubmit() {
-    document.getElementById('formTambahLansia').addEventListener('submit', handleFormSubmit);
-}
+    // Panggil inisialisasi peta
+    initMap();
 
-async function handleFormSubmit(e) {
-    e.preventDefault();
+    // --- 2. SUBMIT FORM KE FIRESTORE ---
+    formTambahLansia.addEventListener('submit', async function(e) {
+        e.preventDefault();
 
-    // 1. Ambil data dari form
-    const dataLansiaBaru = {
-        nama: document.getElementById('nama').value.trim(),
-        nik: document.getElementById('nik').value.trim(),
-        umur: document.getElementById('umur').value,
-        jenisKelamin: document.getElementById('jenisKelamin').value,
-        alamat: document.getElementById('alamat').value.trim(),
-        status: document.getElementById('status').value,
-        lat: parseFloat(document.getElementById('latitude').value) || null,
-        lng: parseFloat(document.getElementById('longitude').value) || null,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp() // Timestamp server
-    };
-    
-    // 2. Validasi NIK (Pencegahan Duplikasi) - MENGGUNAKAN FIRESTORE
-    try {
-        const nikQuery = await db.collection('lansia').where('nik', '==', dataLansiaBaru.nik).get();
+        const nama = document.getElementById('nama').value.trim();
+        const nik = document.getElementById('nik').value.trim();
+        const umur = parseInt(document.getElementById('umur').value);
+        const jenisKelamin = document.getElementById('jenisKelamin').value;
+        const alamat = document.getElementById('alamat').value.trim();
+        const status = document.getElementById('status').value;
+        const latitude = inputLat.value;
+        const longitude = inputLng.value;
 
-        if (!nikQuery.empty) {
-            alert('Gagal! NIK ' + dataLansiaBaru.nik + ' sudah terdaftar di database.');
+        // Validasi koordinat
+        if (!latitude || !longitude) {
+            alert('⚠️ Mohon klik pada peta untuk memilih lokasi rumah lansia.');
             return;
         }
-    } catch (error) {
-        console.error("Error saat cek duplikasi NIK:", error);
-        alert('Gagal cek NIK ke database. Coba lagi.');
-        return;
-    }
 
-    // 3. Validasi koordinat
-    if (!dataLansiaBaru.lat || !dataLansiaBaru.lng) {
-        if (confirm('⚠️ Lokasi belum dipilih di peta!\n\nData akan disimpan dengan lokasi default (kurang akurat).\nLanjutkan?')) {
-            dataLansiaBaru.lat = 0.0450;
-            dataLansiaBaru.lng = 108.9700;
-        } else {
-            return; // Batalkan penyimpanan
+        // Validasi NIK
+        if (nik.length !== 16 || !/^\d+$/.test(nik)) {
+            alert('⚠️ NIK harus terdiri dari 16 digit angka.');
+            return;
         }
-    }
-    
-    // 4. Simpan data ke FIRESTORE
-    try {
-        await db.collection('lansia').add(dataLansiaBaru);
 
-        alert(`✅ Data lansia ${dataLansiaBaru.nama} berhasil disimpan ke Firebase!\n\nLokasi: ${dataLansiaBaru.lat}, ${dataLansiaBaru.lng}`);
+        // Validasi umur
+        if (umur < 60) {
+            alert('⚠️ Umur lansia minimal 60 tahun.');
+            return;
+        }
+
+        // Konfirmasi sebelum simpan
+        const konfirmasi = confirm(`Apakah data berikut sudah benar?\n\nNama: ${nama}\nNIK: ${nik}\nUmur: ${umur} tahun\nAlamat: ${alamat}\nLokasi: ${latitude}, ${longitude}`);
         
-        // 5. Redirect ke halaman data lansia
-        window.location.href = 'data_lansia.html'; 
+        if (!konfirmasi) {
+            return;
+        }
 
-    } catch (error) {
-        console.error("Error saat menyimpan data ke Firestore:", error);
-        alert(`❌ Gagal menyimpan data ke Firebase. Error: ${error.message}`);
-    }
-}
+        // Disable tombol submit untuk mencegah double click
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Menyimpan...';
+
+        const newLansia = {
+            nama: nama,
+            nik: nik,
+            umur: umur,
+            jenisKelamin: jenisKelamin,
+            alamat: alamat,
+            status: status,
+            koordinat: {
+                lat: latitude,
+                lng: longitude
+            },
+            createdAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp()
+        };
+
+        try {
+            // Cek apakah NIK sudah terdaftar
+            const nikCheck = await db.collection('lansia').where('nik', '==', nik).get();
+            
+            if (!nikCheck.empty) {
+                alert('⚠️ NIK sudah terdaftar dalam sistem!');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Simpan Data Lansia';
+                return;
+            }
+
+            // Simpan ke koleksi 'lansia' di Firestore
+            const docRef = await db.collection('lansia').add(newLansia);
+
+            alert(`✅ Data Lansia "${nama}" berhasil didaftarkan!\n\nID: ${docRef.id}`);
+            
+            // Reset form
+            formTambahLansia.reset();
+            
+            // Reset marker dan koordinat
+            if (marker) {
+                map.removeLayer(marker);
+                marker = null;
+            }
+            displayLat.textContent = '-';
+            displayLng.textContent = '-';
+            inputLat.value = '';
+            inputLng.value = '';
+
+            // Redirect ke halaman data lansia setelah 2 detik
+            setTimeout(() => {
+                window.location.href = 'data_lansia.html';
+            }, 2000);
+
+        } catch (error) {
+            console.error("Error menambahkan data lansia ke Firestore:", error);
+            alert(`❌ Gagal menyimpan data.\n\nError: ${error.message}`);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Simpan Data Lansia';
+        }
+    });
+
+    // --- 3. FITUR TAMBAHAN: Deteksi Lokasi User (Opsional) ---
+    // Uncomment kode di bawah jika ingin menambahkan tombol "Gunakan Lokasi Saya"
+    
+    /*
+    const btnMyLocation = document.createElement('button');
+    btnMyLocation.type = 'button';
+    btnMyLocation.textContent = '📍 Gunakan Lokasi Saya';
+    btnMyLocation.style.marginTop = '10px';
+    btnMyLocation.addEventListener('click', function() {
+        if (navigator.geolocation) {
+            btnMyLocation.textContent = 'Mengambil lokasi...';
+            btnMyLocation.disabled = true;
+            
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    map.setView([lat, lng], 16);
+                    addOrUpdateMarker(lat, lng);
+                    
+                    btnMyLocation.textContent = '📍 Gunakan Lokasi Saya';
+                    btnMyLocation.disabled = false;
+                },
+                function(error) {
+                    alert('Gagal mendapatkan lokasi: ' + error.message);
+                    btnMyLocation.textContent = '📍 Gunakan Lokasi Saya';
+                    btnMyLocation.disabled = false;
+                }
+            );
+        } else {
+            alert('Browser Anda tidak mendukung geolokasi.');
+        }
+    });
+    document.querySelector('.map-section').appendChild(btnMyLocation);
+    */
+
+    console.log("✅ Form Tambah Lansia dan Peta berhasil dimuat.");
+});

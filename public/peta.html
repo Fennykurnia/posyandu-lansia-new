@@ -2,47 +2,110 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=0.9"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
     <title>Peta Wilayah - Posyandu Lansia</title>
     
+    <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+          crossorigin=""/>
     
-    <style>
-        /* CSS KHUSUS UNTUK WADAH PETA */
-        #map {
-            height: 70vh; /* Tinggi peta (70% dari tinggi viewport) */
-            width: 100%;
-            border-radius: 6px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            margin-top: 20px;
-        }
-    </style>
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 </head>
 <body>
+    <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
+        <div class="sidebar-loading">
+            <div style="text-align: center; margin-bottom: 30px; padding-top: 40px;">
+                <div class="skeleton skeleton-avatar"></div>
+                <div class="skeleton skeleton-text short"></div>
+                <div class="skeleton skeleton-text short"></div>
+            </div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+        </div>
     </div>
 
+    <!-- Main Content -->
     <div class="main">
+        <!-- Header -->
         <header>
-            <h1>Peta Sebaran Lansia</h1>
-            <p>Visualisasi lokasi tempat tinggal lansia terdaftar.</p>
+            <h1><i class="fas fa-map-marked-alt"></i> Peta Sebaran Lansia</h1>
+            <p>Visualisasi lokasi tempat tinggal lansia terdaftar di wilayah kerja Puskesmas Semudun</p>
         </header>
 
-        <div id="map"></div>
+        <!-- Map Info Panel -->
+        <div class="map-info-panel">
+            <div class="info-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Total Marker: <strong id="totalMarkers">0</strong></span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-users"></i>
+                <span>Lansia Terdata: <strong id="totalLansia">0</strong></span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Risiko Tinggi: <strong id="totalRisti">0</strong></span>
+            </div>
+            <div class="info-item" id="loadingIndicator" style="display: none;">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Memuat data...</span>
+            </div>
+        </div>
 
+        <!-- Map Legend -->
+        <div class="map-legend">
+            <h3><i class="fas fa-info-circle"></i> Legenda</h3>
+            <div class="legend-item">
+                <i class="fas fa-map-marker-alt" style="color: #1cc88a;"></i>
+                <span>Lansia Normal</span>
+            </div>
+            <div class="legend-item">
+                <i class="fas fa-map-marker-alt" style="color: #f6c23e;"></i>
+                <span>Hipertensi</span>
+            </div>
+            <div class="legend-item">
+                <i class="fas fa-map-marker-alt" style="color: #e74a3b;"></i>
+                <span>Diabetes / Risiko Tinggi</span>
+            </div>
+            <div class="legend-item">
+                <i class="fas fa-map-marker-alt" style="color: #36b9cc;"></i>
+                <span>Kondisi Lainnya</span>
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div id="map"></div>
     </div>
     
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+            crossorigin=""></script>
+    
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
-    <script src="js/sidebar.js"></script>
-    <script src="js/script.js"></script>
-
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
-
+    <!-- Custom Scripts -->
     <script src="js/firebase-config.js"></script>
+    <script src="js/sidebar.js"></script>
     <script src="js/peta.js"></script>
 </body>
 </html>

@@ -3,46 +3,129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Statistik - Posyandu Lansia</title>
+    <title>Statistik Data Posyandu</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+    <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
+        <div class="sidebar-loading">
+            <div style="text-align: center; margin-bottom: 30px; padding-top: 40px;">
+                <div class="skeleton skeleton-avatar"></div>
+                <div class="skeleton skeleton-text short"></div>
+                <div class="skeleton skeleton-text short"></div>
+            </div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+            <div class="skeleton skeleton-menu"></div>
+        </div>
     </div>
 
+    <!-- Main Content -->
     <div class="main">
+        <!-- Header -->
         <header>
-            <h1>Statistik Kesehatan Lansia</h1>
-            <p>Analisis tren dan distribusi data posyandu.</p>
+            <h1><i class="fas fa-chart-bar"></i> Statistik Data Posyandu</h1>
+            <p>Visualisasi data demografi dan kesehatan lansia</p>
         </header>
 
-        <section class="cards">
-            <div class="card blue"><h3>Total Lansia Terdaftar</h3><p id="totalLansia">0</p></div>
-            <div class="card green"><h3>Total Pemeriksaan</h3><p id="totalPemeriksaan">0</p></div>
-            <div class="card red"><h3>Kasus Hipertensi</h3><p id="kasusHipertensi">0</p></div>
-            <div class="card purple"><h3>Kasus Diabetes</h3><p id="kasusDiabetes">0</p></div>
-        </section>
+        <!-- Summary Cards -->
+        <div class="card-grid">
+            <div class="card-summary" style="border-left-color: #4e73df;">
+                <h3>Total Lansia Terdaftar</h3>
+                <div class="summary-number" id="totalLansia">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="card-summary" style="border-left-color: #e74a3b;">
+                <h3>Lansia Risiko Tinggi</h3>
+                <div class="summary-number" id="lansiaRisti">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="card-summary" style="border-left-color: #1cc88a;">
+                <h3>Rata-Rata Usia Lansia</h3>
+                <div class="summary-number" id="rataRataUsia">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="card-summary" style="border-left-color: #f6c23e;">
+                <h3>Keterbatasan Gerak</h3>
+                <div class="summary-number" id="lansiaKeterbatasanGerak">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <i class="fas fa-wheelchair"></i>
+            </div>
+        </div>
 
-        <section class="charts">
-            <div class="chart-container">
-                <h2>Distribusi Status Kesehatan Lansia</h2>
-                <canvas id="statusKesehatanChart"></canvas>
+        <!-- Charts Grid -->
+        <div class="chart-grid">
+            <!-- Chart 1: Sebaran Usia -->
+            <div class="card-chart">
+                <h3><i class="fas fa-chart-bar"></i> Sebaran Usia Lansia</h3>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="usiaChart"></canvas>
+                </div>
             </div>
-            <div class="chart-container">
-                <h2>Tren Kunjungan Bulanan</h2>
-                <canvas id="kunjunganBulananChart"></canvas>
+
+            <!-- Chart 2: Jenis Kelamin -->
+            <div class="card-chart">
+                <h3><i class="fas fa-chart-pie"></i> Perbandingan Jenis Kelamin</h3>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="genderChart"></canvas>
+                </div>
             </div>
-        </section>
+
+            <!-- Chart 3: Risiko PTM (Full Width) -->
+            <div class="card-chart-full">
+                <h3><i class="fas fa-heartbeat"></i> Faktor Risiko Penyakit Tidak Menular (PTM)</h3>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="risikoPtmChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail Table -->
+        <div class="data-section card-chart-full" style="margin-top: 20px;">
+            <h3><i class="fas fa-table"></i> Detail Faktor Risiko PTM</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left; padding-left: 20px;">Faktor Risiko</th>
+                            <th style="text-align: center;">Jumlah Kasus</th>
+                            <th style="text-align: center;">Persentase</th>
+                        </tr>
+                    </thead>
+                    <tbody id="risikoTableBody">
+                        <tr>
+                            <td colspan="3" style="text-align: center; padding: 20px; color: #999;">
+                                <i class="fas fa-spinner fa-spin"></i> Memuat data...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
-    <script src="js/sidebar.js"></script>
-    <script src="js/script.js"></script>
-
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
-
+    <!-- Scripts -->
     <script src="js/firebase-config.js"></script>
+    <script src="js/sidebar.js"></script>
     <script src="js/statistik.js"></script>
 </body>
 </html>

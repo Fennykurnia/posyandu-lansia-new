@@ -1,126 +1,210 @@
 // =========================================================
-// FILE: public/js/register.js
-// Tujuan: Menangani proses registrasi akun baru menggunakan Firebase Auth dan Firestore
+// FILE: js/register.js (KEMBALI KE ALUR DASAR: TANPA EMAIL VERIFICATION)
+// Tujuan: Menangani proses pendaftaran akun & memastikan redirect ke login.
 // =========================================================
 
-// --- PENTING: IMPORT MODUL FIREBASE DARI FILE KONFIGURASI ---
-import { auth, db, FieldValue } from './firebase-config.js'; 
-// Catatan: Pastikan firebase-config.js meng-export 'auth', 'db', dan 'FieldValue'
-
-// Pengecekan sederhana apakah modul dimuat
-if (!auth || !db) {
-    console.error("FIREBASE ERROR: Firebase Auth/Firestore belum terinisialisasi. Cek import.");
-}
-
 document.addEventListener('DOMContentLoaded', function() {
-    const registrationForm = document.getElementById('registrationForm');
-    const registrationMessage = document.getElementById('registrationMessage'); 
+    // Memastikan Firebase tersedia
+    if (typeof window.auth === 'undefined' || typeof window.db === 'undefined') {
+        console.error("FIREBASE ERROR: Auth atau Firestore tidak terdefinisi.");
+        showFirebaseError();
+        return;
+    }
 
-    // --- UTILITY FUNCTION: Tampilkan Pesan ---
-    function displayMessage(text, type) {
-        // Hapus class lama
-        registrationMessage.className = `error ${type}`; 
+    console.log('🚀 Register page loading...');
+
+    const auth = window.auth;
+    const db = window.db;
+
+    // Referensi elemen DOM
+    const registerForm = document.getElementById('registerForm');
+    const registerMessage = document.getElementById('registerMessage');
+    const namaLengkapInput = document.getElementById('namaLengkap');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+
+    // --- FUNGSI: Show Firebase Error ---
+    function showFirebaseError() {
+        if (registerMessage) {
+            const spanElement = registerMessage.querySelector("span");
+            if (spanElement) {
+                spanElement.textContent = "Firebase belum siap. Silakan refresh halaman.";
+            }
+            registerMessage.classList.remove('hidden');
+        }
+    }
+
+    // --- FUNGSI: Show Message (Error atau Success) ---
+    function showMessage(message, type = 'error') {
+        if (!registerMessage) return;
+
+        const spanElement = registerMessage.querySelector('span');
+        const iconElement = registerMessage.querySelector('i');
+
+        registerMessage.classList.remove('hidden', 'error', 'success');
         
-        // Atur pesan teks
-        const messageSpan = registrationMessage.querySelector('span');
-        if (messageSpan) {
-            messageSpan.textContent = text;
+        if (type === 'success') {
+            registerMessage.classList.add('success');
+            registerMessage.style.background = '#d4edda';
+            registerMessage.style.color = '#155724';
+            registerMessage.style.border = '1px solid #c3e6cb';
+            if (iconElement) {
+                iconElement.className = 'fa-solid fa-circle-check';
+            }
         } else {
-            registrationMessage.textContent = text;
-        }
-        
-        // Atur ikon
-        const messageIcon = registrationMessage.querySelector('i');
-        if (messageIcon) {
-            if (type === 'error') {
-                messageIcon.className = 'fa-solid fa-circle-exclamation';
-            } else if (type === 'success') {
-                messageIcon.className = 'fa-solid fa-circle-check';
-            } else {
-                messageIcon.className = 'fa-solid fa-circle-info';
+            registerMessage.classList.add('error');
+            registerMessage.style.background = '#ffebee';
+            registerMessage.style.color = '#c62828';
+            registerMessage.style.border = '1px solid #ef9a9a';
+            if (iconElement) {
+                iconElement.className = 'fa-solid fa-circle-exclamation';
             }
         }
 
-        registrationMessage.classList.remove('hidden');
-    }
-
-    if (registrationForm) {
-        registrationForm.addEventListener('submit', handleRegistration);
-    }
-    
-    async function handleRegistration(e) {
-        e.preventDefault();
-        displayMessage('Memproses pendaftaran...', 'info');
-
-        // 1. Ambil data dari form
-        const fullName = document.getElementById('fullName').value.trim();
-        const email = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value;
-        const confirmPassword = document.getElementById('confirmPassword').value;
-
-        // --- 2. Validasi Klien ---
-        if (password !== confirmPassword) {
-            displayMessage('Kata Sandi dan Konfirmasi Kata Sandi tidak cocok.', 'error');
-            return;
+        if (spanElement) {
+            spanElement.textContent = message;
         }
 
-        if (password.length < 6) { 
-            displayMessage('Kata Sandi harus minimal 6 karakter.', 'error');
-            return;
+        if (type === 'error') {
+            setTimeout(() => {
+                hideMessage();
+            }, 5000);
         }
+    }
 
-        try {
-            // 3. Buat Akun Pengguna di Firebase Authentication
-            // Menggunakan 'auth' yang diimport
-            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-            const user = userCredential.user;
-            
-            // 4. Update Nama Tampilan di Firebase Auth
-            // Metode ini masih berlaku di SDK modern
-            await user.updateProfile({
-                displayName: fullName
-            });
+    // --- FUNGSI: Hide Message ---
+    function hideMessage() {
+        if (registerMessage) {
+            registerMessage.classList.add('hidden');
+        }
+    }
 
-            // 5. Simpan Data Profil Tambahan ke Firestore (Koleksi 'users')
-            const defaultProfile = {
-                namaPuskesmas: 'Puskesmas Semudun', 
-                wilayahKerja: 'Kecamatan Sungai Kunyit',
-                alamatPuskesmas: '',
-                role: 'Administrator' // Set peran awal
-            };
-            
-            // Menggunakan 'db' yang diimport
-            await db.collection('users').doc(user.uid).set({
-                uid: user.uid,
-                nama: fullName,
-                email: email,
-                role: defaultProfile.role,
-                namaPuskesmas: defaultProfile.namaPuskesmas,
-                wilayahKerja: defaultProfile.wilayahKerja,
-                // Menggunakan 'FieldValue' yang diimport
-                createdAt: FieldValue.serverTimestamp(),
-            });
-            
-            displayMessage(`✅ Pendaftaran Berhasil! Akun ${email} telah dibuat.`, 'success');
-            
-            // Redirect ke halaman login
-            setTimeout(() => { 
-                window.location.href = 'login.html'; 
-            }, 2000); 
+    // --- HANDLE: Submit Register Form ---
+    if (registerForm) {
+        registerForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
 
-        } catch (error) {
-            console.error("Error saat pendaftaran:", error);
-            
-            let errorMessage = "Terjadi kesalahan yang tidak diketahui.";
-            if (error.code === 'auth/email-already-in-use') {
-                errorMessage = "Email ini sudah digunakan oleh akun lain. Silakan Login.";
-            } else if (error.code === 'auth/invalid-email') {
-                errorMessage = "Format Email tidak valid.";
-            } else if (error.code === 'auth/weak-password') {
-                errorMessage = "Password terlalu lemah (minimal 6 karakter).";
+            // Ambil nilai input
+            const namaLengkap = namaLengkapInput.value.trim();
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            // Sembunyikan pesan sebelumnya
+            hideMessage();
+
+            // Validasi input (disederhanakan)
+            if (!namaLengkap || namaLengkap.length < 3) {
+                 showMessage('Nama lengkap minimal 3 karakter!'); return;
             }
-            
-            displayMessage(`❌ Gagal Mendaftar: ${errorMessage}`, 'error');
-        }
+            if (!email) {
+                 showMessage('Email tidak boleh kosong!'); return;
+            }
+            if (password.length < 6) {
+                 showMessage('Password minimal 6 karakter!'); return;
+            }
+            if (password !== confirmPassword) {
+                 showMessage('Password dan konfirmasi password tidak cocok!'); return;
+            }
+
+            // Disable button dan tampilkan loading
+            const submitButton = registerForm.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                const originalHTML = submitButton.innerHTML;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mendaftar...';
+
+                try {
+                    console.log('📝 Mendaftarkan user baru dengan email:', email);
+
+                    // 1. Daftar user di Firebase Authentication
+                    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                    const user = userCredential.user;
+
+                    // 2. Update display name
+                    await user.updateProfile({
+                        displayName: namaLengkap
+                    });
+                    
+                    // 3. Simpan data lengkap user di Firestore
+                    await db.collection('puskesmas_users').doc(user.uid).set({
+                        uid: user.uid,
+                        namaLengkap: namaLengkap,
+                        email: email,
+                        role: 'Petugas Puskesmas',
+                        photo: getDefaultAvatar(),
+                        // emailVerified: user.emailVerified, <-- DIHAPUS
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                    console.log('✅ Data user berhasil disimpan ke Firestore');
+                    
+                    // 4. Paksa user logout
+                    await auth.signOut();
+                    console.log('🔑 User berhasil di-logout setelah pendaftaran.');
+
+                    // 5. Tampilkan pesan sukses dan redirect ke login
+                    showMessage('✅ Akun berhasil dibuat! Silakan Masuk menggunakan akun Anda.', 'success'); 
+
+                    setTimeout(() => {
+                        window.location.replace('login.html'); 
+                    }, 2000); // Kembali ke 2 detik
+
+
+                } catch (error) {
+                    console.error('❌ Pendaftaran gagal:', error);
+
+                    let errorMessage = 'Gagal membuat akun. Silakan coba lagi.';
+                    switch (error.code) {
+                        case 'auth/email-already-in-use':
+                            errorMessage = 'Email sudah digunakan. Silakan gunakan email lain atau login.';
+                            break;
+                        case 'auth/invalid-email':
+                            errorMessage = 'Format email tidak valid. Periksa kembali email Anda.';
+                            break;
+                        case 'auth/weak-password':
+                            errorMessage = 'Password terlalu lemah. Gunakan minimal 6 karakter.';
+                            break;
+                        case 'auth/network-request-failed':
+                            errorMessage = 'Gagal terhubung ke server. Periksa koneksi internet Anda.';
+                            break;
+                        default:
+                            errorMessage = `Pendaftaran gagal: ${error.message}`;
+                    }
+
+                    showMessage(errorMessage);
+
+                } finally {
+                    // Kembalikan button ke state normal
+                    if (submitButton) {
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = originalHTML;
+                    }
+                }
+            }
+        });
     }
+
+    // --- HANDLE: Clear message saat user mulai mengetik ---
+    const allInputs = [namaLengkapInput, emailInput, passwordInput, confirmPasswordInput];
+    allInputs.forEach(input => {
+        if (input) {
+            input.addEventListener('input', hideMessage);
+        }
+    });
+
+    // --- UTILITY FUNCTION: Get Default Avatar ---
+    function getDefaultAvatar() {
+        return 'data:image/svg+xml,' + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50" fill="#009879"/>
+                <circle cx="50" cy="35" r="18" fill="white"/>
+                <ellipse cx="50" cy="75" rx="25" ry="20" fill="white"/>
+            </svg>
+        `);
+    }
+
+    console.log('✅ Register.js loaded successfully');
 });
